@@ -331,6 +331,16 @@ class GlobalCommentsDialog : DialogFragment() {
         // Группируем по секции и оборудованию для отображения
         val grouped = filteredComments.groupBy { "${it.section}: ${it.equipment}" }
 
+        // Дата и время — отдельные колонки, как и в листе «Комментарии».
+        val tableHeader = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(16, 4, 16, 4)
+        }
+        tableHeader.addView(createTableHeaderCell("Дата", 88))
+        tableHeader.addView(createTableHeaderCell("Время", 74))
+        tableHeader.addView(createTableHeaderCell("Комментарий", 0, weight = 1f))
+        contentLayout.addView(tableHeader)
+
         grouped.toSortedMap().forEach { (title, items) ->
             // Заголовок секции
             val titleView = TextView(requireContext()).apply {
@@ -344,13 +354,60 @@ class GlobalCommentsDialog : DialogFragment() {
 
             // Комментарии в этой группе
             items.sortedByDescending { it.comment.timestamp }.forEach { item ->
-                val commentView = TextView(requireContext()).apply {
-                    text = "• ${item.comment.getFormattedTime()}\n  ${item.comment.text}"
-                    textSize = 14f
+                val row = LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.HORIZONTAL
                     setPadding(16, 8, 16, 8)
                 }
-                contentLayout.addView(commentView)
+
+                row.addView(TextView(requireContext()).apply {
+                    text = item.comment.getFormattedDate()
+                    textSize = 13f
+                    setTextColor(Color.parseColor("#666666"))
+                    layoutParams = LinearLayout.LayoutParams(dp(88), ViewGroup.LayoutParams.WRAP_CONTENT)
+                })
+                row.addView(TextView(requireContext()).apply {
+                    text = item.comment.getFormattedTimeOfDay()
+                    textSize = 13f
+                    setTextColor(Color.parseColor("#666666"))
+                    layoutParams = LinearLayout.LayoutParams(dp(74), ViewGroup.LayoutParams.WRAP_CONTENT)
+                })
+
+                val textColumn = LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                textColumn.addView(TextView(requireContext()).apply {
+                    text = item.comment.text
+                    textSize = 14f
+                })
+                if (!item.comment.author.isNullOrBlank()) {
+                    textColumn.addView(TextView(requireContext()).apply {
+                        text = item.comment.author
+                        textSize = 11f
+                        setTextColor(Color.parseColor("#888888"))
+                    })
+                }
+                row.addView(textColumn)
+                contentLayout.addView(row)
             }
+        }
+    }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density + 0.5f).toInt()
+
+    private fun createTableHeaderCell(
+        title: String,
+        widthDp: Int,
+        weight: Float = 0f
+    ): TextView = TextView(requireContext()).apply {
+        text = title
+        textSize = 11f
+        setTextColor(Color.parseColor("#888888"))
+        layoutParams = if (weight > 0f) {
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight)
+        } else {
+            LinearLayout.LayoutParams(dp(widthDp), ViewGroup.LayoutParams.WRAP_CONTENT)
         }
     }
 }

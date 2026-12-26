@@ -19,9 +19,18 @@ import com.example.ps_inspection.data.services.WeatherData
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.asStateFlow
 import com.example.ps_inspection.data.services.GoogleSheetsService
+import java.util.UUID
 
 
 class SharedInspectionViewModel : ViewModel() {
+
+    /** Становится true после завершения восстановления автосохранения в MainActivity. */
+    var isDataReady: Boolean = false
+        private set
+
+    fun markDataReady() {
+        isDataReady = true
+    }
 
     private val weatherService = WeatherService()
     private lateinit var sheetsService: GoogleSheetsService
@@ -44,7 +53,6 @@ class SharedInspectionViewModel : ViewModel() {
             val weather = weatherService.getCurrentWeather(latitude, longitude)
             if (weather != null) {
                 _weatherData.value = weather
-                _outdoorTemp.value = String.format("%.1f", weather.temperature)
             }
         }
     }
@@ -150,11 +158,100 @@ class SharedInspectionViewModel : ViewModel() {
     }
 
     private fun loadAllComments() {
-        loadATGCommentsFromStorage()
-        loadORU35CommentsFromStorage()
-        loadORU220CommentsFromStorage()
-        loadORU500CommentsFromStorage()
-        loadBuildingsCommentsFromStorage()
+        loadCommentsForPrefix("ATG")
+        loadCommentsForPrefix("ORU35")
+        loadCommentsForPrefix("ORU220")
+        loadCommentsForPrefix("ORU500")
+        loadCommentsForPrefix("BUILDINGS")
+    }
+
+    private fun commentsState(prefix: String): MutableStateFlow<Map<String, List<Comment>>> =
+        when (prefix) {
+            "ATG" -> _atgComments
+            "ORU35" -> _oru35Comments
+            "ORU220" -> _oru220Comments
+            "ORU500" -> _oru500Comments
+            "BUILDINGS" -> _buildingsComments
+            else -> error("Неизвестный тип комментариев: $prefix")
+        }
+
+    private fun loadCommentsForPrefix(prefix: String) {
+        val saved = commentStorage.loadAllComments()
+        val active = saved.filterKeys { it.startsWith("${prefix}_") }
+            .mapKeys { it.key.removePrefix("${prefix}_") }
+            .mapValues { (_, comments) -> comments.sortedBy { it.timestamp } }
+            .filterValues { it.isNotEmpty() }
+        commentsState(prefix).value = active
+    }
+
+    /**
+     * Timestamp остаётся временем создания. Для нового комментария берём время,
+     * строго большее предыдущего, чтобы порядок был предсказуемым.
+     * ID — случайный UUID: одинаковый текст двух разных комментариев не считается дублем.
+     */
+    private fun createCommentWithUniqueTimestamp(
+        commentText: String,
+        author: String,
+        existing: List<Comment>
+    ): Comment {
+        val now = System.currentTimeMillis()
+        val previousMax = existing.maxOfOrNull { it.timestamp } ?: Long.MIN_VALUE
+        val uniqueTimestamp = if (now > previousMax) now else previousMax + 1
+        return Comment(
+            text = commentText,
+            timestamp = uniqueTimestamp,
+            author = author,
+            id = UUID.randomUUID().toString(),
+            updatedAt = uniqueTimestamp,
+            syncedAt = null
+        )
+    }
+
+    private fun addStoredComment(prefix: String, equipmentKey: String, commentText: String, author: String) {
+        if (commentText.isBlank()) return
+        val storageKey = "${prefix}_$equipmentKey"
+        val allComments = commentStorage.loadAllComments().toMutableMap()
+        val currentList = allComments[storageKey]?.toMutableList() ?: mutableListOf()
+        currentList.add(createCommentWithUniqueTimestamp(commentText, author, currentList))
+        allComments[storageKey] = currentList
+        commentStorage.saveAllComments(allComments)
+        loadCommentsForPrefix(prefix)
+    }
+
+    private fun removeStoredComment(prefix: String, equipmentKey: String, commentIndex: Int) {
+        val storageKey = "${prefix}_$equipmentKey"
+        val allComments = commentStorage.loadAllComments().toMutableMap()
+        val currentList = allComments[storageKey]?.toMutableList() ?: return
+        val target = currentList.sortedBy { it.timestamp }.getOrNull(commentIndex) ?: return
+        val targetId = target.id ?: return
+
+        currentList.removeAll { it.id == targetId }
+        if (currentList.isEmpty()) allComments.remove(storageKey) else allComments[storageKey] = currentList
+
+        // Удаление отправится на лист при следующем сохранении/синхронизации.
+        // До этого pending-идентификатор не даст «Обновить с сервера» вернуть запись.
+        commentStorage.addPendingDeleteId(targetId)
+        commentStorage.saveAllComments(allComments)
+        loadCommentsForPrefix(prefix)
+    }
+
+    private fun updateStoredComment(prefix: String, equipmentKey: String, commentIndex: Int, newText: String) {
+        if (newText.isBlank()) return
+        val storageKey = "${prefix}_$equipmentKey"
+        val allComments = commentStorage.loadAllComments().toMutableMap()
+        val currentList = allComments[storageKey]?.toMutableList() ?: return
+        val target = currentList.sortedBy { it.timestamp }.getOrNull(commentIndex) ?: return
+        val targetId = target.id ?: return
+        if (target.text == newText) return
+
+        val updatedAt = maxOf(System.currentTimeMillis(), target.effectiveUpdatedAt() + 1)
+        val updated = target.copy(text = newText, updatedAt = updatedAt)
+        val rawIndex = currentList.indexOfFirst { it.id == targetId }
+        if (rawIndex < 0) return
+        currentList[rawIndex] = updated
+        allComments[storageKey] = currentList
+        commentStorage.saveAllComments(allComments)
+        loadCommentsForPrefix(prefix)
     }
 
     // Очистка (только когда пользователь ЯВНО хочет начать новый осмотр)
@@ -208,323 +305,51 @@ class SharedInspectionViewModel : ViewModel() {
         }
     }
 
-    // ========== АТГ КОММЕНТАРИИ ==========
-    fun addATGComment(equipmentKey: String, commentText: String, author: String = "") {
-        if (commentText.isBlank()) return
-        val prefixedKey = "ATG_$equipmentKey"
+    // ========== КОММЕНТАРИИ (ОБЩИЕ ОПЕРАЦИИ ДЛЯ ВСЕХ РАЗДЕЛОВ) ==========
+    fun addATGComment(equipmentKey: String, commentText: String, author: String = "") =
+        addStoredComment("ATG", equipmentKey, commentText, author)
 
-        val currentMap = _atgComments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: mutableListOf()
-        currentList.add(Comment(text = commentText, author = author))
-        currentMap[equipmentKey] = currentList
-        _atgComments.value = currentMap
+    fun removeATGComment(equipmentKey: String, commentIndex: Int) =
+        removeStoredComment("ATG", equipmentKey, commentIndex)
 
-        val allComments = commentStorage.loadAllComments().toMutableMap()
-        allComments[prefixedKey] = currentList
-        commentStorage.saveAllComments(allComments)
+    fun updateATGComment(equipmentKey: String, commentIndex: Int, newText: String) =
+        updateStoredComment("ATG", equipmentKey, commentIndex, newText)
 
-        // ✅ Не сохраняем в Data class — только в CommentStorageManager
-        // autoSave() вызывать не нужно, так как автосохранение не касается комментариев
-    }
+    fun addORU35Comment(equipmentKey: String, commentText: String, author: String = "") =
+        addStoredComment("ORU35", equipmentKey, commentText, author)
 
-    fun removeATGComment(equipmentKey: String, commentIndex: Int) {
-        val currentMap = _atgComments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: return
-        if (commentIndex in currentList.indices) {
-            currentList.removeAt(commentIndex)
-            if (currentList.isEmpty()) {
-                currentMap.remove(equipmentKey)
-            } else {
-                currentMap[equipmentKey] = currentList
-            }
-            _atgComments.value = currentMap
+    fun removeORU35Comment(equipmentKey: String, commentIndex: Int) =
+        removeStoredComment("ORU35", equipmentKey, commentIndex)
 
-            val allComments = commentStorage.loadAllComments().toMutableMap()
-            val prefixedKey = "ATG_$equipmentKey"
-            if (currentList.isEmpty()) {
-                allComments.remove(prefixedKey)
-            } else {
-                allComments[prefixedKey] = currentList
-            }
-            commentStorage.saveAllComments(allComments)
-        }
-    }
+    fun updateORU35Comment(equipmentKey: String, commentIndex: Int, newText: String) =
+        updateStoredComment("ORU35", equipmentKey, commentIndex, newText)
 
-    fun updateATGComment(equipmentKey: String, commentIndex: Int, newText: String) {
-        if (newText.isBlank()) return
-        val currentMap = _atgComments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: return
-        if (commentIndex in currentList.indices) {
-            val old = currentList[commentIndex]
-            currentList[commentIndex] = old.copy(text = newText)
-            currentMap[equipmentKey] = currentList
-            _atgComments.value = currentMap
+    fun addORU220Comment(equipmentKey: String, commentText: String, author: String = "") =
+        addStoredComment("ORU220", equipmentKey, commentText, author)
 
-            val allComments = commentStorage.loadAllComments().toMutableMap()
-            val prefixedKey = "ATG_$equipmentKey"
-            allComments[prefixedKey] = currentList
-            commentStorage.saveAllComments(allComments)
-        }
-    }
+    fun removeORU220Comment(equipmentKey: String, commentIndex: Int) =
+        removeStoredComment("ORU220", equipmentKey, commentIndex)
 
-    private fun loadATGCommentsFromStorage() {
-        val saved = commentStorage.loadAllComments()
-        val filtered = saved.filterKeys { it.startsWith("ATG_") }
-            .mapKeys { it.key.removePrefix("ATG_") }
-        _atgComments.value = filtered
-    }
+    fun updateORU220Comment(equipmentKey: String, commentIndex: Int, newText: String) =
+        updateStoredComment("ORU220", equipmentKey, commentIndex, newText)
 
-    // ========== ОРУ-35 КОММЕНТАРИИ ==========
-    fun addORU35Comment(equipmentKey: String, commentText: String, author: String = "") {
-        if (commentText.isBlank()) return
-        val prefixedKey = "ORU35_$equipmentKey"
+    fun addORU500Comment(equipmentKey: String, commentText: String, author: String = "") =
+        addStoredComment("ORU500", equipmentKey, commentText, author)
 
-        val currentMap = _oru35Comments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: mutableListOf()
-        currentList.add(Comment(text = commentText, author = author))
-        currentMap[equipmentKey] = currentList
-        _oru35Comments.value = currentMap
+    fun removeORU500Comment(equipmentKey: String, commentIndex: Int) =
+        removeStoredComment("ORU500", equipmentKey, commentIndex)
 
-        val allComments = commentStorage.loadAllComments().toMutableMap()
-        allComments[prefixedKey] = currentList
-        commentStorage.saveAllComments(allComments)
-    }
+    fun updateORU500Comment(equipmentKey: String, commentIndex: Int, newText: String) =
+        updateStoredComment("ORU500", equipmentKey, commentIndex, newText)
 
-    fun removeORU35Comment(equipmentKey: String, commentIndex: Int) {
-        val currentMap = _oru35Comments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: return
-        if (commentIndex in currentList.indices) {
-            currentList.removeAt(commentIndex)
-            if (currentList.isEmpty()) {
-                currentMap.remove(equipmentKey)
-            } else {
-                currentMap[equipmentKey] = currentList
-            }
-            _oru35Comments.value = currentMap
+    fun addBuildingsComment(equipmentKey: String, commentText: String, author: String = "") =
+        addStoredComment("BUILDINGS", equipmentKey, commentText, author)
 
-            val allComments = commentStorage.loadAllComments().toMutableMap()
-            val prefixedKey = "ORU35_$equipmentKey"
-            if (currentList.isEmpty()) {
-                allComments.remove(prefixedKey)
-            } else {
-                allComments[prefixedKey] = currentList
-            }
-            commentStorage.saveAllComments(allComments)
-        }
-    }
+    fun removeBuildingsComment(equipmentKey: String, commentIndex: Int) =
+        removeStoredComment("BUILDINGS", equipmentKey, commentIndex)
 
-    fun updateORU35Comment(equipmentKey: String, commentIndex: Int, newText: String) {
-        if (newText.isBlank()) return
-        val currentMap = _oru35Comments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: return
-        if (commentIndex in currentList.indices) {
-            val old = currentList[commentIndex]
-            currentList[commentIndex] = old.copy(text = newText)
-            currentMap[equipmentKey] = currentList
-            _oru35Comments.value = currentMap
-
-            val allComments = commentStorage.loadAllComments().toMutableMap()
-            val prefixedKey = "ORU35_$equipmentKey"
-            allComments[prefixedKey] = currentList
-            commentStorage.saveAllComments(allComments)
-        }
-    }
-
-    private fun loadORU35CommentsFromStorage() {
-        val saved = commentStorage.loadAllComments()
-        val filtered = saved.filterKeys { it.startsWith("ORU35_") }
-            .mapKeys { it.key.removePrefix("ORU35_") }
-        _oru35Comments.value = filtered
-    }
-
-    // ========== ОРУ-220 КОММЕНТАРИИ ==========
-    fun addORU220Comment(equipmentKey: String, commentText: String, author: String = "") {
-        if (commentText.isBlank()) return
-        val prefixedKey = "ORU220_$equipmentKey"
-
-        val currentMap = _oru220Comments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: mutableListOf()
-        currentList.add(Comment(text = commentText, author = author))
-        currentMap[equipmentKey] = currentList
-        _oru220Comments.value = currentMap
-
-        val allComments = commentStorage.loadAllComments().toMutableMap()
-        allComments[prefixedKey] = currentList
-        commentStorage.saveAllComments(allComments)
-    }
-
-    fun removeORU220Comment(equipmentKey: String, commentIndex: Int) {
-        val currentMap = _oru220Comments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: return
-        if (commentIndex in currentList.indices) {
-            currentList.removeAt(commentIndex)
-            if (currentList.isEmpty()) {
-                currentMap.remove(equipmentKey)
-            } else {
-                currentMap[equipmentKey] = currentList
-            }
-            _oru220Comments.value = currentMap
-
-            val allComments = commentStorage.loadAllComments().toMutableMap()
-            val prefixedKey = "ORU220_$equipmentKey"
-            if (currentList.isEmpty()) {
-                allComments.remove(prefixedKey)
-            } else {
-                allComments[prefixedKey] = currentList
-            }
-            commentStorage.saveAllComments(allComments)
-        }
-    }
-
-    fun updateORU220Comment(equipmentKey: String, commentIndex: Int, newText: String) {
-        if (newText.isBlank()) return
-        val currentMap = _oru220Comments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: return
-        if (commentIndex in currentList.indices) {
-            val old = currentList[commentIndex]
-            currentList[commentIndex] = old.copy(text = newText)
-            currentMap[equipmentKey] = currentList
-            _oru220Comments.value = currentMap
-
-            val allComments = commentStorage.loadAllComments().toMutableMap()
-            val prefixedKey = "ORU220_$equipmentKey"
-            allComments[prefixedKey] = currentList
-            commentStorage.saveAllComments(allComments)
-        }
-    }
-
-    private fun loadORU220CommentsFromStorage() {
-        val saved = commentStorage.loadAllComments()
-        val filtered = saved.filterKeys { it.startsWith("ORU220_") }
-            .mapKeys { it.key.removePrefix("ORU220_") }
-        _oru220Comments.value = filtered
-    }
-
-    // ========== ОРУ-500 КОММЕНТАРИИ ==========
-    fun addORU500Comment(equipmentKey: String, commentText: String, author: String = "") {
-        if (commentText.isBlank()) return
-        val prefixedKey = "ORU500_$equipmentKey"
-
-        val currentMap = _oru500Comments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: mutableListOf()
-        currentList.add(Comment(text = commentText, author = author))
-        currentMap[equipmentKey] = currentList
-        _oru500Comments.value = currentMap
-
-        val allComments = commentStorage.loadAllComments().toMutableMap()
-        allComments[prefixedKey] = currentList
-        commentStorage.saveAllComments(allComments)
-    }
-
-    fun removeORU500Comment(equipmentKey: String, commentIndex: Int) {
-        val currentMap = _oru500Comments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: return
-        if (commentIndex in currentList.indices) {
-            currentList.removeAt(commentIndex)
-            if (currentList.isEmpty()) {
-                currentMap.remove(equipmentKey)
-            } else {
-                currentMap[equipmentKey] = currentList
-            }
-            _oru500Comments.value = currentMap
-
-            val allComments = commentStorage.loadAllComments().toMutableMap()
-            val prefixedKey = "ORU500_$equipmentKey"
-            if (currentList.isEmpty()) {
-                allComments.remove(prefixedKey)
-            } else {
-                allComments[prefixedKey] = currentList
-            }
-            commentStorage.saveAllComments(allComments)
-        }
-    }
-
-    fun updateORU500Comment(equipmentKey: String, commentIndex: Int, newText: String) {
-        if (newText.isBlank()) return
-        val currentMap = _oru500Comments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: return
-        if (commentIndex in currentList.indices) {
-            val old = currentList[commentIndex]
-            currentList[commentIndex] = old.copy(text = newText)
-            currentMap[equipmentKey] = currentList
-            _oru500Comments.value = currentMap
-
-            val allComments = commentStorage.loadAllComments().toMutableMap()
-            val prefixedKey = "ORU500_$equipmentKey"
-            allComments[prefixedKey] = currentList
-            commentStorage.saveAllComments(allComments)
-        }
-    }
-
-    private fun loadORU500CommentsFromStorage() {
-        val saved = commentStorage.loadAllComments()
-        val filtered = saved.filterKeys { it.startsWith("ORU500_") }
-            .mapKeys { it.key.removePrefix("ORU500_") }
-        _oru500Comments.value = filtered
-    }
-
-    // ========== BUILDINGS КОММЕНТАРИИ ==========
-    fun addBuildingsComment(equipmentKey: String, commentText: String, author: String = "") {
-        if (commentText.isBlank()) return
-        val prefixedKey = "BUILDINGS_$equipmentKey"
-
-        val currentMap = _buildingsComments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: mutableListOf()
-        currentList.add(Comment(text = commentText, author = author))
-        currentMap[equipmentKey] = currentList
-        _buildingsComments.value = currentMap
-
-        val allComments = commentStorage.loadAllComments().toMutableMap()
-        allComments[prefixedKey] = currentList
-        commentStorage.saveAllComments(allComments)
-    }
-
-    fun removeBuildingsComment(equipmentKey: String, commentIndex: Int) {
-        val currentMap = _buildingsComments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: return
-        if (commentIndex in currentList.indices) {
-            currentList.removeAt(commentIndex)
-            if (currentList.isEmpty()) {
-                currentMap.remove(equipmentKey)
-            } else {
-                currentMap[equipmentKey] = currentList
-            }
-            _buildingsComments.value = currentMap
-
-            val allComments = commentStorage.loadAllComments().toMutableMap()
-            val prefixedKey = "BUILDINGS_$equipmentKey"
-            if (currentList.isEmpty()) {
-                allComments.remove(prefixedKey)
-            } else {
-                allComments[prefixedKey] = currentList
-            }
-            commentStorage.saveAllComments(allComments)
-        }
-    }
-
-    fun updateBuildingsComment(equipmentKey: String, commentIndex: Int, newText: String) {
-        if (newText.isBlank()) return
-        val currentMap = _buildingsComments.value.toMutableMap()
-        val currentList = currentMap[equipmentKey]?.toMutableList() ?: return
-        if (commentIndex in currentList.indices) {
-            val old = currentList[commentIndex]
-            currentList[commentIndex] = old.copy(text = newText)
-            currentMap[equipmentKey] = currentList
-            _buildingsComments.value = currentMap
-
-            val allComments = commentStorage.loadAllComments().toMutableMap()
-            val prefixedKey = "BUILDINGS_$equipmentKey"
-            allComments[prefixedKey] = currentList
-            commentStorage.saveAllComments(allComments)
-        }
-    }
-
-    private fun loadBuildingsCommentsFromStorage() {
-        val saved = commentStorage.loadAllComments()
-        val filtered = saved.filterKeys { it.startsWith("BUILDINGS_") }
-            .mapKeys { it.key.removePrefix("BUILDINGS_") }
-        _buildingsComments.value = filtered
-    }
+    fun updateBuildingsComment(equipmentKey: String, commentIndex: Int, newText: String) =
+        updateStoredComment("BUILDINGS", equipmentKey, commentIndex, newText)
 
     private val _lastValues = MutableStateFlow<Map<String, String>>(emptyMap())
     val lastValues: StateFlow<Map<String, String>> = _lastValues.asStateFlow()

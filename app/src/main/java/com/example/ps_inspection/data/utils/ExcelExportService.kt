@@ -32,9 +32,17 @@ import com.example.ps_inspection.data.services.GoogleSheetsService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 
 class ExcelExportService(private val context: Context) {
+
+    companion object {
+        // Сериализует синхронизацию комментариев, чтобы два быстрых сохранения
+        // не прочитали сервер одновременно и не добавили одни и те же строки дважды.
+        private val commentSyncMutex = Mutex()
+    }
 
     @RequiresApi(Build.VERSION_CODES.Q)
     fun exportToExcel(
@@ -207,6 +215,10 @@ class ExcelExportService(private val context: Context) {
             cellStyle = commentStyle
         }
         headerRow.createCell(3).apply {
+            setCellValue("Время")
+            cellStyle = commentStyle
+        }
+        headerRow.createCell(4).apply {
             setCellValue("Осмотр выполнил")
             cellStyle = commentStyle
         }
@@ -247,9 +259,19 @@ class ExcelExportService(private val context: Context) {
             "BUILDINGS_Помещение п/этажа №1,2,3"
         )
 
-        val dateFormat = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
+        // Сначала — привычный порядок оборудования, затем все остальные ключи
+        // (включая группы маслонасосов АТГ), чтобы не потерять ни один комментарий.
+        val remainingKeys = allComments.keys
+            .filter { it !in equipmentOrder && it.contains('_') }
+            .sortedWith(
+                compareBy<String>(
+                    { equipmentOrderSectionIndex(it) },
+                    { it.lowercase(Locale.getDefault()) }
+                )
+            )
+        val orderedKeys = equipmentOrder.filter { allComments.containsKey(it) } + remainingKeys
 
-        for (key in equipmentOrder) {
+        for (key in orderedKeys) {
             val comments = allComments[key] ?: continue
             val displayName = key.substringAfter("_")
 
@@ -265,12 +287,16 @@ class ExcelExportService(private val context: Context) {
                         cellStyle = commentStyle
                     }
                     row.createCell(2).apply {
-                        setCellValue(dateFormat.format(Date(comment.timestamp)))
+                        setCellValue(comment.getFormattedDate())
                         cellStyle = commentStyle
                     }
                     row.createCell(3).apply {
+                        setCellValue(comment.getFormattedTimeOfDay())
+                        cellStyle = commentStyle
+                    }
+                    row.createCell(4).apply {
                         // 🔧 Безопасная проверка author
-                        setCellValue(comment.author ?: inspectorName)
+                        setCellValue(comment.author?.takeIf { it.isNotBlank() } ?: inspectorName)
                         cellStyle = commentStyle
                     }
                 }
@@ -287,8 +313,20 @@ class ExcelExportService(private val context: Context) {
 
         commentsSheet.setColumnWidth(0, 35 * 256)
         commentsSheet.setColumnWidth(1, 50 * 256)
-        commentsSheet.setColumnWidth(2, 18 * 256)
-        commentsSheet.setColumnWidth(3, 25 * 256)
+        commentsSheet.setColumnWidth(2, 14 * 256)
+        commentsSheet.setColumnWidth(3, 12 * 256)
+        commentsSheet.setColumnWidth(4, 25 * 256)
+    }
+
+    private fun equipmentOrderSectionIndex(storageKey: String): Int {
+        return when (CommentSheetCodec.sectionForStorageKey(storageKey)) {
+            "ОРУ-35" -> 0
+            "ОРУ-220" -> 1
+            "ОРУ-500" -> 2
+            "АТГ" -> 3
+            "Здания" -> 4
+            else -> 5
+        }
     }
 
     private fun fillDataToTemplate(
@@ -846,7 +884,7 @@ class ExcelExportService(private val context: Context) {
 
             // Заголовки
             val headerRow = sheet.createRow(0)
-            val headers = arrayOf("№", "Секция", "Оборудование", "Дата и время", "Текст комментария")
+            val headers = arrayOf("№", "Секция", "Оборудование", "Дата", "Время", "Текст комментария", "Автор")
             headers.forEachIndexed { index, title ->
                 val cell = headerRow.createCell(index)
                 cell.setCellValue(title)
@@ -863,16 +901,20 @@ class ExcelExportService(private val context: Context) {
 
                 row.createCell(1).setCellValue(section)
                 row.createCell(2).setCellValue(equipment)
-                row.createCell(3).setCellValue(comment.getFormattedTime())
-                row.createCell(4).setCellValue(comment.text)
+                row.createCell(3).setCellValue(comment.getFormattedDate())
+                row.createCell(4).setCellValue(comment.getFormattedTimeOfDay())
+                row.createCell(5).setCellValue(comment.text)
+                row.createCell(6).setCellValue(comment.author.orEmpty())
             }
 
             // Вручную устанавливаем ширину колонок (вместо autoSizeColumn)
             sheet.setColumnWidth(0, 8 * 256)    // №
             sheet.setColumnWidth(1, 20 * 256)   // Секция
             sheet.setColumnWidth(2, 30 * 256)   // Оборудование
-            sheet.setColumnWidth(3, 20 * 256)   // Дата и время
-            sheet.setColumnWidth(4, 50 * 256)   // Текст комментария
+            sheet.setColumnWidth(3, 14 * 256)   // Дата
+            sheet.setColumnWidth(4, 12 * 256)   // Время
+            sheet.setColumnWidth(5, 50 * 256)   // Текст комментария
+            sheet.setColumnWidth(6, 28 * 256)   // Автор
 
             // Сохраняем в кэш
             val fileName = "comments_${System.currentTimeMillis()}.xlsx"
@@ -1403,8 +1445,8 @@ class ExcelExportService(private val context: Context) {
                 }
             }
 
-            // 🔧 ОДНА СТРОКА вместо 150 строк!
-            uploadCommentsToServer(sheetsService, currentDate, currentTime, user.name)
+            // Комментарии отправляются идемпотентно: только те, которых ещё нет на сервере.
+            uploadCommentsToServer(sheetsService, user.name)
 
         } catch (e: Exception) {
             Log.e("GoogleSheets", "Ошибка отправки в Google Sheets", e)
@@ -1414,85 +1456,71 @@ class ExcelExportService(private val context: Context) {
 
 
     /**
-     * Отправляет ВСЕ комментарии из локального хранилища на сервер
-     * Проверяет дубликаты по timestamp перед отправкой
+     * Синхронизирует комментарии с листом: добавляет новые, применяет правки
+     * и удаляет строки, удалённые пользователем. Повторный вызов без изменений
+     * не пишет на лист ничего, поэтому дублей не возникает.
      */
     private fun uploadCommentsToServer(
         sheetsService: GoogleSheetsService,
-        currentDate: String,
-        currentTime: String,
         inspectorName: String
     ) {
         Log.d("COMMENTS_DEBUG", "=== СБОР КОММЕНТАРИЕВ ИЗ ХРАНИЛИЩА ===")
 
         val commentStorage = CommentStorageManager(context)
-        val allComments = commentStorage.loadAllComments()
-
-        if (allComments.isEmpty()) {
+        val hasLocalComments = commentStorage.loadAllComments().isNotEmpty()
+        val hasPendingDeletes = commentStorage.getPendingDeleteIds().isNotEmpty()
+        if (!hasLocalComments && !hasPendingDeletes) {
             Log.d("COMMENTS_DEBUG", "📝 Нет комментариев в хранилище")
             return
         }
 
-        val commentsData = mutableListOf<Map<String, String>>()
+        CoroutineScope(Dispatchers.IO).launch {
+            commentSyncMutex.withLock {
+                try {
+                    // Повторно читаем хранилище уже под мьютексом: пока ждали
+                    // предыдущую синхронизацию, пользователь мог успеть что-то изменить.
+                    val localComments = commentStorage.loadAllComments()
+                    val pendingDeletes = commentStorage.getPendingDeleteIds()
 
-        for ((key, comments) in allComments) {
-            val section = when {
-                key.startsWith("ORU35_") -> "ОРУ-35"
-                key.startsWith("ORU220_") -> "ОРУ-220"
-                key.startsWith("ORU500_") -> "ОРУ-500"
-                key.startsWith("ATG_") -> "АТГ"
-                key.startsWith("BUILDINGS_") -> "Здания"
-                else -> continue
-            }
-            val equipment = key.substringAfter("_")
-
-            for (comment in comments) {
-                if (!comment.text.isNullOrBlank()) {
-                    commentsData.add(mapOf(
-                        "Секция" to section,
-                        "Оборудование" to equipment,
-                        "Комментарий" to comment.text,
-                        "Дата создания" to comment.getFormattedTime(),
-                        "Автор" to (comment.author ?: inspectorName),
-                        "Timestamp" to comment.timestamp.toString()
-                    ))
-                }
-            }
-        }
-
-        Log.d("COMMENTS_DEBUG", "Всего собрано: ${commentsData.size} комментариев")
-
-        if (commentsData.isNotEmpty()) {
-            CoroutineScope(Dispatchers.IO).launch {
-                // 🔧 Загружаем существующие timestamp с сервера
-                val existingTimestamps = try {
-                    sheetsService.getAllComments()?.mapNotNull {
-                        it["Timestamp"]?.toLongOrNull()
-                    }?.toSet() ?: emptySet()
-                } catch (e: Exception) {
-                    Log.e("COMMENTS_DEBUG", "Ошибка загрузки существующих timestamp", e)
-                    emptySet()
-                }
-
-                Log.d("COMMENTS_DEBUG", "Существующих timestamp на сервере: ${existingTimestamps.size}")
-
-                // 🔧 Отправляем только новые (по Timestamp)
-                val newComments = commentsData.filter {
-                    val ts = it["Timestamp"]?.toLongOrNull()
-                    val isNew = ts != null && ts !in existingTimestamps
-                    if (!isNew) {
-                        Log.d("COMMENTS_DEBUG", "⏭️ Дубликат: [${it["Секция"]}] ${it["Оборудование"]} (ts=$ts)")
+                    // Если сервер не удалось прочитать, НЕ считаем список пустым:
+                    // иначе сетевая ошибка привела бы к неверному удалению локальных записей.
+                    val serverComments = sheetsService.getAllComments()
+                    if (serverComments == null) {
+                        Log.e("COMMENTS_DEBUG", "Не удалось прочитать комментарии с сервера — синхронизация отложена")
+                        return@withLock
                     }
-                    isNew
-                }
 
-                Log.d("COMMENTS_DEBUG", "Новых для отправки: ${newComments.size} (из ${commentsData.size})")
+                    val reconciled = CommentSheetCodec.reconcileLocalWithServer(
+                        localComments,
+                        serverComments,
+                        pendingDeletes
+                    )
+                    val desired = CommentSheetCodec.recordsFromLocalStorage(reconciled, inspectorName)
+                        .distinctBy { it.id }
+                        .sortedBy { it.timestamp }
+                    val serverById = serverComments.associateBy { it.id }
+                    val needsWrite = desired.size != serverById.size ||
+                        desired.any { record -> serverById[record.id] != record }
 
-                if (newComments.isNotEmpty()) {
-                    val success = sheetsService.uploadComments(newComments)
-                    Log.d("COMMENTS_DEBUG", if (success) "✅ Отправлены на сервер" else "❌ Ошибка отправки")
-                } else {
-                    Log.d("COMMENTS_DEBUG", "📝 Все комментарии уже есть на сервере")
+                    if (needsWrite) {
+                        val success = sheetsService.replaceComments(desired)
+                        if (!success) {
+                            Log.e("COMMENTS_DEBUG", "Не удалось записать комментарии на сервер — повторим позже")
+                            return@withLock
+                        }
+                        Log.d("COMMENTS_DEBUG", "Лист комментариев обновлён: ${desired.size} строк")
+                    } else {
+                        Log.d("COMMENTS_DEBUG", "Все комментарии уже актуальны")
+                    }
+
+                    // Версии, совпавшие с сервером, помечаем синхронизированными.
+                    val synced = reconciled.mapValues { (_, comments) ->
+                        comments.map { it.copy(syncedAt = it.effectiveUpdatedAt()) }
+                    }
+                    commentStorage.saveAllComments(synced)
+                    commentStorage.setPendingDeleteIds(emptySet())
+                } catch (e: Exception) {
+                    Log.e("COMMENTS_DEBUG", "Ошибка синхронизации комментариев", e)
                 }
             }
         }

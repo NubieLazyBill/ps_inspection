@@ -126,6 +126,27 @@ class InspectionORU35 : Fragment() {
         setupMediaButtons()
         updatePhotoButtonsState()
 
+        childFragmentManager.setFragmentResultListener(
+            VoiceConfirmDialog.RESULT_KEY,
+            viewLifecycleOwner
+        ) { _, result ->
+            val selected = result.getParcelableArrayList<VoiceParsedResult>(VoiceConfirmDialog.KEY_SELECTED)
+                ?: return@setFragmentResultListener
+            val validResults = selected.filter(::isValidVoiceResult)
+            if (validResults.isEmpty()) {
+                Toast.makeText(requireContext(), "Значения вне допустимых пределов — ничего не изменено", Toast.LENGTH_LONG).show()
+                return@setFragmentResultListener
+            }
+            applyMassVoiceResults(validResults)
+            val skipped = selected.size - validResults.size
+            val message = if (skipped > 0) {
+                "✅ ${validResults.size} показаний обновлено, пропущено некорректных: $skipped"
+            } else {
+                "✅ ${validResults.size} показаний обновлено"
+            }
+            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+        }
+
         loadHintsFromSheets()
     }
 
@@ -148,11 +169,28 @@ class InspectionORU35 : Fragment() {
 
             // Показываем диалог с возможностью выбора
             val dialog = VoiceConfirmDialog.newInstance(results)
-            dialog.setOnConfirmListener { selectedResults ->
-                applyMassVoiceResults(selectedResults)
-                Toast.makeText(requireContext(), "✅ ${selectedResults.size} показаний обновлено", Toast.LENGTH_SHORT).show()
-            }
             dialog.show(childFragmentManager, "voice_confirm")
+        }
+    }
+
+    private fun isValidVoiceResult(result: VoiceParsedResult): Boolean {
+        val value = result.value.replace(',', '.').trim()
+        return when (result.fieldName) {
+            "tsn2", "tsn3", "tsn4" -> InputValidator.isInRange(
+                value,
+                InputValidator.ORU35.OIL_LEVEL_MIN,
+                InputValidator.ORU35.OIL_LEVEL_MAX
+            )
+            "tt352tsnA", "tt352tsnB", "tt352tsnC",
+            "tt353tsnA", "tt353tsnB", "tt353tsnC",
+            "v352tsnA", "v352tsnB", "v352tsnC",
+            "v353tsnA", "v353tsnB", "v353tsnC" -> {
+                val allowed = resources.getStringArray(R.array.purging_and_oil_readings)
+                    .drop(1)
+                    .toSet()
+                value in allowed
+            }
+            else -> false
         }
     }
 
@@ -422,16 +460,18 @@ class InspectionORU35 : Fragment() {
     }
 
     private fun setSpinnerSelection(spinner: Spinner, value: String) {
-        if (value.isNotEmpty()) {
-            val adapter = spinner.adapter
+        val adapter = spinner.adapter ?: return
+        var targetPosition = 0 // первый пункт — пустой placeholder
+        if (value.isNotBlank()) {
             for (i in 0 until adapter.count) {
                 if (adapter.getItem(i).toString() == value) {
-                    if (spinner.selectedItemPosition != i) {
-                        spinner.setSelection(i, false)
-                    }
+                    targetPosition = i
                     break
                 }
             }
+        }
+        if (spinner.selectedItemPosition != targetPosition) {
+            spinner.setSelection(targetPosition, false)
         }
     }
 
@@ -521,11 +561,22 @@ class InspectionORU35 : Fragment() {
     }
 
     private fun setupSpinnerListener(spinner: Spinner, onItemSelected: (Any?) -> Unit) {
+        // Первый callback Spinner приходит автоматически при привязке слушателя.
+        // Запоминаем позицию, чтобы отличить его от выбора пользователем, в том
+        // числе от возврата на первый пункт (очистку поля).
+        var lastPosition: Int? = null
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (position > 0 && !isUpdatingUIFromViewModel) {
-                    onItemSelected(parent?.getItemAtPosition(position))
+                if (isUpdatingUIFromViewModel) {
+                    lastPosition = position
+                    return
                 }
+                val previousPosition = lastPosition
+                lastPosition = position
+                if (previousPosition == null || previousPosition == position) return
+
+                val value = if (position == 0) "" else parent?.getItemAtPosition(position)
+                onItemSelected(value)
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }

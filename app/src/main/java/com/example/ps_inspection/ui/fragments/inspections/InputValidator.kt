@@ -39,12 +39,10 @@ object InputValidator {
 
     fun isInRange(value: String, min: Double, max: Double): Boolean {
         if (value.isBlank()) return true
-        return try {
-            val num = value.toDouble()
-            num in min..max
-        } catch (e: NumberFormatException) {
-            true
-        }
+        // Русская десятичная запятая должна проверяться, а не считаться
+        // «валидной» из-за NumberFormatException. Некорректный текст — ошибка.
+        val num = value.trim().replace(',', '.').toDoubleOrNull() ?: return false
+        return num in min..max
     }
 
     fun getRangeMessage(paramName: String, min: Double, max: Double): String {

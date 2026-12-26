@@ -18,11 +18,13 @@ import com.example.ps_inspection.data.utils.VoiceParsedResult
 class VoiceConfirmDialog : DialogFragment() {
 
     private var results: List<VoiceParsedResult> = emptyList()
-    private var onConfirm: ((List<VoiceParsedResult>) -> Unit)? = null
+    private var adapter: VoiceConfirmAdapter? = null
+    private var restoredSelection: BooleanArray? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         results = arguments?.getParcelableArrayList("results") ?: emptyList()
+        restoredSelection = savedInstanceState?.getBooleanArray(KEY_SELECTION)
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -31,14 +33,22 @@ class VoiceConfirmDialog : DialogFragment() {
         val btnConfirm = view.findViewById<TextView>(R.id.btnConfirm)
         val btnCancel = view.findViewById<TextView>(R.id.btnCancel)
 
-        val adapter = VoiceConfirmAdapter(results)
+        val adapter = VoiceConfirmAdapter(results, restoredSelection)
+        this.adapter = adapter
         recyclerView.layoutManager = LinearLayoutManager(context)
         recyclerView.adapter = adapter
 
         btnConfirm.setOnClickListener {
             val selected = adapter.getSelectedItems()
             if (selected.isNotEmpty()) {
-                onConfirm?.invoke(selected)
+                // Результат через Fragment Result API переживает пересоздание
+                // Activity/фрагмента, в отличие от лямбды в памяти.
+                parentFragmentManager.setFragmentResult(
+                    RESULT_KEY,
+                    Bundle().apply {
+                        putParcelableArrayList(KEY_SELECTED, ArrayList(selected))
+                    }
+                )
                 dismiss()
             } else {
                 Toast.makeText(context, "Выберите хотя бы одно значение", Toast.LENGTH_SHORT).show()
@@ -55,11 +65,16 @@ class VoiceConfirmDialog : DialogFragment() {
             .create()
     }
 
-    fun setOnConfirmListener(listener: (List<VoiceParsedResult>) -> Unit) {
-        onConfirm = listener
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        adapter?.getSelectionState()?.let { outState.putBooleanArray(KEY_SELECTION, it) }
     }
 
     companion object {
+        const val RESULT_KEY = "voice_confirm_result"
+        const val KEY_SELECTED = "selected_voice_results"
+        private const val KEY_SELECTION = "voice_selection_state"
+
         fun newInstance(results: List<VoiceParsedResult>): VoiceConfirmDialog {
             val fragment = VoiceConfirmDialog()
             val args = Bundle()
@@ -73,7 +88,18 @@ class VoiceConfirmDialog : DialogFragment() {
 class VoiceConfirmAdapter(private val items: List<VoiceParsedResult>) :
     RecyclerView.Adapter<VoiceConfirmAdapter.ViewHolder>() {
 
-    private val selectedItems = BooleanArray(items.size) { true } // По умолчанию всё выбрано
+    private val selectedItems: BooleanArray
+
+    constructor(items: List<VoiceParsedResult>, initialSelection: BooleanArray?) : this(items) {
+        if (initialSelection != null && initialSelection.size == items.size) {
+            initialSelection.copyInto(selectedItems)
+        }
+    }
+
+    init {
+        // По умолчанию всё выбрано.
+        selectedItems = BooleanArray(items.size) { true }
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val view = LayoutInflater.from(parent.context)
@@ -93,6 +119,8 @@ class VoiceConfirmAdapter(private val items: List<VoiceParsedResult>) :
     fun getSelectedItems(): List<VoiceParsedResult> {
         return items.filterIndexed { index, _ -> selectedItems[index] }
     }
+
+    fun getSelectionState(): BooleanArray = selectedItems.copyOf()
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val checkBox: CheckBox = itemView.findViewById(R.id.checkBox)

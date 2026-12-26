@@ -103,7 +103,7 @@ class MainMenuFragment : Fragment() {
                 selectedUser = users[position]
                 tvError.visibility = View.GONE
                 etPassword.text?.clear()
-                // Динамическая подсказка
+                // Свои люди: подсказка с паролем выбрана осознанно.
                 etPassword.hint = "Пароль (например: ${selectedUser.getPassword()})"
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
@@ -126,9 +126,6 @@ class MainMenuFragment : Fragment() {
                 .replace("\n", "")
                 .replace("\r", "")
                 .replace("\t", "")
-
-            // Отладочный тост — показывает, что реально введено
-            Toast.makeText(requireContext(), "Введено: '$password'", Toast.LENGTH_SHORT).show()
 
             if (password.isEmpty()) {
                 tvError.text = "Введите пароль"

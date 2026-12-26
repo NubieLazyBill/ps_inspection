@@ -472,16 +472,18 @@ class InspectionATG : Fragment() {
     }
 
     private fun updateSpinnerIfNeeded(spinner: Spinner, value: String?) {
+        val adapter = spinner.adapter ?: return
+        var targetPosition = 0
         if (!value.isNullOrEmpty()) {
-            val adapter = spinner.adapter
             for (i in 0 until adapter.count) {
                 if (adapter.getItem(i).toString() == value) {
-                    if (spinner.selectedItemPosition != i) {
-                        spinner.setSelection(i)
-                    }
+                    targetPosition = i
                     break
                 }
             }
+        }
+        if (spinner.selectedItemPosition != targetPosition) {
+            spinner.setSelection(targetPosition, false)
         }
     }
 
@@ -854,13 +856,13 @@ class InspectionATG : Fragment() {
         setupSpinnerListener(binding.atg3BPressure220) { text ->
             sharedViewModel.updateATGData { atg3_b_pressure_220 = text }
         }
-        setupSpinnerListener(binding.reactorCTtNeutral) { text ->
+        setupSpinnerListener(binding.reactorCTtNeutral, firstPositionClears = true) { text ->
             sharedViewModel.updateATGData { reactor_c_tt_neutral = text }
         }
-        setupSpinnerListener(binding.reactorBTtNeutral) { text ->
+        setupSpinnerListener(binding.reactorBTtNeutral, firstPositionClears = true) { text ->
             sharedViewModel.updateATGData { reactor_b_tt_neutral = text }
         }
-        setupSpinnerListener(binding.reactorATtNeutral) { text ->
+        setupSpinnerListener(binding.reactorATtNeutral, firstPositionClears = true) { text ->
             sharedViewModel.updateATGData { reactor_a_tt_neutral = text }
         }
     }
@@ -877,13 +879,28 @@ class InspectionATG : Fragment() {
         })
     }
 
-    private fun setupSpinnerListener(spinner: Spinner, onItemSelected: (String) -> Unit) {
+    private fun setupSpinnerListener(
+        spinner: Spinner,
+        firstPositionClears: Boolean = false,
+        onItemSelected: (String) -> Unit
+    ) {
+        var lastPosition: Int? = null
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-                if (!isUpdatingUIFromViewModel) {
-                    val text = parent.getItemAtPosition(position).toString()
-                    onItemSelected(text)
+                if (isUpdatingUIFromViewModel) {
+                    lastPosition = position
+                    return
                 }
+                val previousPosition = lastPosition
+                lastPosition = position
+                if (previousPosition == null || previousPosition == position) return
+
+                val text = if (firstPositionClears && position == 0) {
+                    ""
+                } else {
+                    parent.getItemAtPosition(position).toString()
+                }
+                onItemSelected(text)
             }
             override fun onNothingSelected(parent: AdapterView<*>) {}
         }

@@ -1,8 +1,10 @@
 package com.example.ps_inspection.data.utils
 
-import android.content.Context
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 
@@ -42,6 +44,19 @@ class VoiceInputManager(private val fragment: Fragment) {
             putExtra("android.speech.extra.GET_AUDIO_FORMAT", 2)
             putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false)
         }
-        voiceContract.launch(intent)
+        val context = fragment.context ?: return
+        val hasRecognizer = SpeechRecognizer.isRecognitionAvailable(context) &&
+            intent.resolveActivity(context.packageManager) != null
+        if (!hasRecognizer) {
+            Toast.makeText(context, "На устройстве не найден сервис распознавания речи", Toast.LENGTH_LONG).show()
+            onResult("")
+            return
+        }
+        try {
+            voiceContract.launch(intent)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(context, "На устройстве не найден сервис распознавания речи", Toast.LENGTH_LONG).show()
+            onResult("")
+        }
     }
 }

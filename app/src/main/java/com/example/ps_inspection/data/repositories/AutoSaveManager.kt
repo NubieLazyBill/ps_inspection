@@ -8,6 +8,8 @@ import com.example.ps_inspection.data.models.InspectionORU35Data
 import com.example.ps_inspection.data.models.InspectionORU500Data
 import com.google.gson.GsonBuilder
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -49,7 +51,7 @@ class AutoSaveManager(private val context: Context) {
                 buildings = buildings,
                 outdoorTemp = outdoorTemp
             )
-            autoSaveFile.writeText(gson.toJson(data))
+            writeAtomically(gson.toJson(data))
             println("✅ AutoSave: данные сохранены в ${dateFormat.format(now)}")
         } catch (e: Exception) {
             e.printStackTrace()
@@ -93,5 +95,29 @@ class AutoSaveManager(private val context: Context) {
                 null
             }
         } else null
+    }
+
+    /**
+     * Пишем во временный файл и атомарно заменяем основной. Иначе при обрыве
+     * записи (смерть процесса, нехватка памяти) auto-save превращался в
+     * обрезанный JSON и тихо терялся при следующем запуске.
+     */
+    private fun writeAtomically(text: String) {
+        val tmpFile = File(autoSaveFile.parentFile, "${autoSaveFile.name}.tmp")
+        tmpFile.writeText(text)
+        try {
+            Files.move(
+                tmpFile.toPath(),
+                autoSaveFile.toPath(),
+                StandardCopyOption.REPLACE_EXISTING,
+                StandardCopyOption.ATOMIC_MOVE
+            )
+        } catch (_: Exception) {
+            Files.move(
+                tmpFile.toPath(),
+                autoSaveFile.toPath(),
+                StandardCopyOption.REPLACE_EXISTING
+            )
+        }
     }
 }

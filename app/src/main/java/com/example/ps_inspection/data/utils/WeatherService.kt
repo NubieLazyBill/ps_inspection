@@ -13,7 +13,10 @@ import java.util.regex.Pattern
 data class WeatherData(
     val temperature: Double,
     val windSpeed: Double,
-    val condition: String
+    val condition: String,
+    // Нужно, чтобы повторное получение той же погоды всё равно дошло до UI
+    // (StateFlow не эмитит равные значения, а кнопка «Обновить погоду» должна работать).
+    val fetchedAt: Long = System.currentTimeMillis()
 )
 
 class WeatherService {

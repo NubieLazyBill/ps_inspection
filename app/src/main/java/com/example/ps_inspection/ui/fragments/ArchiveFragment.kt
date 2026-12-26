@@ -27,7 +27,6 @@ import com.example.ps_inspection.data.repositories.InspectionArchiveManager
 import com.example.ps_inspection.data.services.GoogleSheetsService
 import com.example.ps_inspection.data.utils.FillStatus
 import com.example.ps_inspection.R
-import com.example.ps_inspection.data.models.Comment
 import com.example.ps_inspection.data.models.InspectionATGData
 import com.example.ps_inspection.data.models.InspectionBuildingsData
 import com.example.ps_inspection.data.models.InspectionORU220Data
@@ -35,6 +34,7 @@ import com.example.ps_inspection.data.models.InspectionORU35Data
 import com.example.ps_inspection.data.models.InspectionORU500Data
 import com.example.ps_inspection.data.repositories.CommentStorageManager
 import com.example.ps_inspection.data.repositories.InspectionArchiveData
+import com.example.ps_inspection.data.utils.CommentSheetCodec
 import com.example.ps_inspection.data.utils.ProgressCalculator
 import com.example.ps_inspection.data.utils.getFillStatus
 import com.example.ps_inspection.viewmodel.SharedInspectionViewModel
@@ -126,8 +126,9 @@ class ArchiveFragment : Fragment() {
             .setTitle("🗑️ Сброс комментариев")
             .setMessage("Удалить ВСЕ локальные комментарии?\n\nЭто не удалит осмотры и фото.\nПри следующей синхронизации комментарии загрузятся с сервера заново.")
             .setPositiveButton("Удалить") { _, _ ->
-                val commentStorage = CommentStorageManager(requireContext())
-                commentStorage.clearAllComments()
+                // Через ViewModel, чтобы сразу очистить и файл, и StateFlow,
+                // которые читают экран комментариев и отчёт Excel.
+                sharedViewModel.clearAllComments()
                 Toast.makeText(requireContext(), "Комментарии удалены локально", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("Отмена", null)
@@ -369,26 +370,22 @@ class ArchiveFragment : Fragment() {
                 cachedServerArchives = serverArchives
                 Log.d("ARCHIVE_DEBUG", "Кэшировано серверных осмотров: ${cachedServerArchives.size}")
 
-                // Получаем список уже существующих локальных файлов
-                val existingFiles = archiveManager.getArchiveDir().listFiles()
-                    ?.map { it.name }
-                    ?.toSet() ?: emptySet()
-
+                // Сверяем по дате осмотра, а не по имени файла: локальные архивы
+                // бывают в двух форматах (yyyy-MM-dd_... и dd-MM-yyyy_...).
+                // Раньше из-за несовпадения имён каждый серверный осмотр
+                // скачивался повторно и в архиве появлялись дубли карточек.
+                val existingDisplayDates = archiveManager.getAllArchives()
+                    .mapTo(mutableSetOf()) { it.displayDate }
                 val deletedSet = getDeletedArchivesSet()
 
                 // Фильтруем осмотры, которых нет локально и которые не удалены
                 val newServerArchives = serverArchives.filter { serverArchive ->
-                    val safeDate = serverArchive.displayDate
-                        .replace(" ", "_")
-                        .replace(":", "-")
-                        .replace(".", "-")
-                    val expectedFileName = "${safeDate}_Осмотр_ПС.json"
-
-                    expectedFileName !in existingFiles && serverArchive.displayDate !in deletedSet
+                    serverArchive.displayDate !in existingDisplayDates &&
+                        serverArchive.displayDate !in deletedSet
                 }
 
                 Log.d("ARCHIVE_DEBUG", "Серверных осмотров: ${serverArchives.size}")
-                Log.d("ARCHIVE_DEBUG", "Локальных файлов: ${existingFiles.size}")
+                Log.d("ARCHIVE_DEBUG", "Локальных осмотров: ${existingDisplayDates.size}")
                 Log.d("ARCHIVE_DEBUG", "Удалённых локально: ${deletedSet.size}")
                 Log.d("ARCHIVE_DEBUG", "Новых для добавления: ${newServerArchives.size}")
 
@@ -454,51 +451,32 @@ class ArchiveFragment : Fragment() {
             // 🔧 💬 Загружаем комментарии с сервера (ВСЕГДА, даже если нет новых осмотров)
             try {
                 val serverComments = sheetsService.getAllComments()
-                if (serverComments != null && serverComments.isNotEmpty()) {
-                    Log.d("COMMENTS_DEBUG", "Загружено ${serverComments.size} комментариев с сервера")
-
-                    val commentStorage = CommentStorageManager(requireContext())
-                    val newComments = mutableMapOf<String, MutableList<Comment>>()
-                    var addedCount = 0
-
-                    for (comment in serverComments) {
-                        val section = comment["Секция"] ?: ""
-                        val equipment = comment["Оборудование"] ?: ""
-                        val commentText = comment["Комментарий"] ?: ""
-                        val timestamp = comment["Timestamp"]?.toLongOrNull() ?: System.currentTimeMillis()
-                        val author = comment["Автор"] ?: ""
-
-                        if (commentText.isBlank()) continue
-
-                        val prefix = when (section) {
-                            "ОРУ-35" -> "ORU35"
-                            "ОРУ-220" -> "ORU220"
-                            "ОРУ-500" -> "ORU500"
-                            "АТГ" -> "ATG"
-                            "Здания" -> "BUILDINGS"
-                            else -> continue
-                        }
-                        val key = "${prefix}_${equipment}"
-
-                        val list = newComments.getOrPut(key) { mutableListOf() }
-                        val isDuplicate = list.any { it.timestamp == timestamp }
-
-                        if (!isDuplicate) {
-                            list.add(Comment(text = commentText, timestamp = timestamp, author = author))
-                            addedCount++
-                            Log.d("COMMENTS_DEBUG", "✅ [$key] = '$commentText' (автор: $author)")
-                        } else {
-                            Log.d("COMMENTS_DEBUG", "⏭️ Дубликат по timestamp: [$key] = '$commentText'")
-                        }
-                    }
-
-                    if (addedCount > 0) {
-                        commentStorage.saveAllComments(newComments)
-                        Log.d("COMMENTS_DEBUG", "Сохранено $addedCount комментариев (полная перезапись)")
-                        sharedViewModel.initCommentStorage(requireContext())
-                    }
+                if (serverComments == null) {
+                    Log.e("COMMENTS_DEBUG", "Не удалось прочитать комментарии с сервера")
                 } else {
-                    Log.d("COMMENTS_DEBUG", "Нет комментариев на сервере")
+                    val commentStorage = CommentStorageManager(requireContext())
+                    val localComments = commentStorage.loadAllComments()
+                    val localCount = localComments.values.sumOf { it.size }
+                    val pendingDeletes = commentStorage.getPendingDeleteIds()
+
+                    // Сверяем по ID и версии: локальные несинхронизированные записи
+                    // сохраняются, серверные правки/удаления применяются, а не затираются.
+                    val mergedComments = CommentSheetCodec.reconcileLocalWithServer(
+                        localComments,
+                        serverComments,
+                        pendingDeletes
+                    )
+                    commentStorage.saveAllComments(mergedComments)
+                    val serverIds = serverComments.mapTo(mutableSetOf()) { it.id }
+                    // Pending-удаление нужно хранить, пока строка ещё есть на сервере.
+                    // Если её там уже нет — отправлять нечего, флаг можно снять.
+                    commentStorage.setPendingDeleteIds(pendingDeletes.intersect(serverIds))
+                    sharedViewModel.initCommentStorage(requireContext())
+                    val mergedCount = mergedComments.values.sumOf { it.size }
+                    Log.d(
+                        "COMMENTS_DEBUG",
+                        "Локальные $localCount + серверные ${serverComments.size} -> $mergedCount"
+                    )
                 }
             } catch (e: Exception) {
                 Log.e("COMMENTS_DEBUG", "Ошибка загрузки комментариев", e)
@@ -1089,6 +1067,8 @@ class ArchiveFragment : Fragment() {
                 atg2_b_pump_group4 = row["2 АТГ В насос4"] ?: "",
                 atg2_a_oil_tank = row["2 АТГ А бак"] ?: "",
                 atg2_a_oil_rpn = row["2 АТГ А РПН"] ?: "",
+                atg2_a_pressure_500 = row["2 АТГ А давл500"] ?: "",
+                atg2_a_pressure_220 = row["2 АТГ А давл220"] ?: "",
                 atg2_a_temp_ts1 = row["2 АТГ А ТС1"] ?: "",
                 atg2_a_temp_ts2 = row["2 АТГ А ТС2"] ?: "",
                 atg2_a_pump_group1 = row["2 АТГ А насос1"] ?: "",
@@ -1109,6 +1089,8 @@ class ArchiveFragment : Fragment() {
                 tn353atg = row["ТН-35 3АТГ"] ?: "",
                 atg3_c_oil_tank = row["3 АТГ С бак"] ?: "",
                 atg3_c_oil_rpn = row["3 АТГ С РПН"] ?: "",
+                atg3_c_pressure_500 = row["3 АТГ С давл500"] ?: "",
+                atg3_c_pressure_220 = row["3 АТГ С давл220"] ?: "",
                 atg3_c_temp_ts1 = row["3 АТГ С ТС1"] ?: "", // нет в данных сервера? проверим ниже
                 atg3_c_temp_ts2 = row["3 АТГ С ТС2"] ?: "",
                 atg3_c_pump_group1 = row["3 АТГ С насос1"] ?: "",
@@ -1117,6 +1099,7 @@ class ArchiveFragment : Fragment() {
                 atg3_c_pump_group4 = row["3 АТГ С насос4"] ?: "",
                 atg3_b_oil_tank = row["3 АТГ В бак"] ?: "", // нет в логах
                 atg3_b_oil_rpn = row["3 АТГ В РПН"] ?: "",
+                atg3_b_pressure_500 = row["3 АТГ В давл500"] ?: "",
                 atg3_b_pressure_220 = row["3 АТГ В давл220"] ?: "",
                 atg3_b_temp_ts1 = row["3 АТГ В ТС1"] ?: "",
                 atg3_b_temp_ts2 = row["3 АТГ В ТС2"] ?: "",
@@ -1126,6 +1109,7 @@ class ArchiveFragment : Fragment() {
                 atg3_b_pump_group4 = row["3 АТГ В насос4"] ?: "",
                 atg3_a_oil_tank = row["3 АТГ А бак"] ?: "",
                 atg3_a_oil_rpn = row["3 АТГ А РПН"] ?: "",
+                atg3_a_pressure_500 = row["3 АТГ А давл500"] ?: "",
                 atg3_a_pressure_220 = row["3 АТГ А давл220"] ?: "",
                 atg3_a_temp_ts1 = row["3 АТГ А ТС1"] ?: "",
                 atg3_a_temp_ts2 = row["3 АТГ А ТС2"] ?: "",
@@ -1149,6 +1133,7 @@ class ArchiveFragment : Fragment() {
                 reactor_b_pump_group3 = row["Реактор В насос3"] ?: "",
                 reactor_b_tt_neutral = row["Реактор В ТТ нейтр"] ?: "",
                 reactor_a_oil_tank = row["Реактор А бак"] ?: "",
+                reactor_a_pressure_500 = row["Реактор А давл500"] ?: "",
                 reactor_a_temp_ts = row["Реактор А ТС"] ?: "",
                 reactor_a_pump_group1 = row["Реактор А насос1"] ?: "",
                 reactor_a_pump_group2 = row["Реактор А насос2"] ?: "",

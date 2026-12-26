@@ -613,16 +613,18 @@ class InspectionORU500 : Fragment() {
     }
 
     private fun setSpinnerSelection(spinner: Spinner, value: String) {
-        if (value.isNotEmpty()) {
-            val adapter = spinner.adapter
+        val adapter = spinner.adapter ?: return
+        var targetPosition = 0
+        if (value.isNotBlank()) {
             for (i in 0 until adapter.count) {
                 if (adapter.getItem(i).toString() == value) {
-                    if (spinner.selectedItemPosition != i) {
-                        spinner.setSelection(i, false)
-                    }
+                    targetPosition = i
                     break
                 }
             }
+        }
+        if (spinner.selectedItemPosition != targetPosition) {
+            spinner.setSelection(targetPosition, false)
         }
     }
 
@@ -1032,11 +1034,19 @@ class InspectionORU500 : Fragment() {
     }
 
     private fun setupSpinnerListener(spinner: Spinner, onItemSelected: (Any?) -> Unit) {
+        var lastPosition: Int? = null
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (position > 0 && !isUpdatingUIFromViewModel) {
-                    onItemSelected(parent?.getItemAtPosition(position))
+                if (isUpdatingUIFromViewModel) {
+                    lastPosition = position
+                    return
                 }
+                val previousPosition = lastPosition
+                lastPosition = position
+                if (previousPosition == null || previousPosition == position) return
+
+                val value = if (position == 0) "" else parent?.getItemAtPosition(position)
+                onItemSelected(value)
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }

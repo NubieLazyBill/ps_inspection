@@ -5,13 +5,14 @@ import android.content.SharedPreferences
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.palette.graphics.Palette
 import com.example.ps_inspection.ui.MainActivity
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Calendar
 
 class SplashActivity : AppCompatActivity() {
@@ -59,12 +60,13 @@ class SplashActivity : AppCompatActivity() {
 
             extractColorsAndSetBackground(randomImageId)
 
-            Handler(Looper.getMainLooper()).postDelayed({
+            lifecycleScope.launch {
+                delay(splashDelay)
                 // Сохраняем дату показа
                 saveSplashShownToday()
-                startActivity(Intent(this, MainActivity::class.java))
+                startActivity(Intent(this@SplashActivity, MainActivity::class.java))
                 finish()
-            }, splashDelay)
+            }
         } else {
             // Сегодня сплеш уже показывали — сразу переходим в MainActivity
             startActivity(Intent(this, MainActivity::class.java))

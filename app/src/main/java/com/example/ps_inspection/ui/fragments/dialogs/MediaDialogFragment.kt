@@ -49,6 +49,7 @@ class MediaDialogFragment : DialogFragment() {
                 savePhotoFromUri(uri)
             }
         }
+        currentPhotoUri = null
     }
 
     // 🖼️ Лаунчер для галереи
@@ -59,6 +60,8 @@ class MediaDialogFragment : DialogFragment() {
     }
 
     companion object {
+        private const val KEY_CURRENT_PHOTO_URI = "KEY_CURRENT_PHOTO_URI"
+
         fun newInstance(inspectionId: String, equipment: String) = MediaDialogFragment().apply {
             arguments = Bundle().apply {
                 putString("INSPECTION_ID", inspectionId)
@@ -72,7 +75,13 @@ class MediaDialogFragment : DialogFragment() {
         inspectionId = arguments?.getString("INSPECTION_ID") ?: return
         equipmentName = arguments?.getString("EQUIPMENT") ?: return
         mediaManager = InspectionMediaManager(requireContext())
+        currentPhotoUri = savedInstanceState?.getString(KEY_CURRENT_PHOTO_URI)?.let(Uri::parse)
         setStyle(STYLE_NORMAL, android.R.style.Theme_DeviceDefault_Light_Dialog)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        currentPhotoUri?.let { outState.putString(KEY_CURRENT_PHOTO_URI, it.toString()) }
     }
 
     override fun onCreateView(

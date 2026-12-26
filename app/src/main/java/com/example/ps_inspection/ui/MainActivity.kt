@@ -59,10 +59,15 @@ class MainActivity : AppCompatActivity() {
         setupActionBarWithNavController(navController)
 
         restoreAutoSaveSilently()
+        // Только теперь фрагментам можно сохранять данные: иначе HomeScreen,
+        // восстановленный сразу после смерти процесса, мог перезаписать
+        // автосохранение значениями по умолчанию ещё до его загрузки.
+        sharedViewModel.markDataReady()
     }
 
     override fun onPause() {
         super.onPause()
+        if (!sharedViewModel.isDataReady) return
         val oru35 = sharedViewModel.oru35Data.value
         val oru220 = sharedViewModel.oru220Data.value
         val atg = sharedViewModel.atgData.value

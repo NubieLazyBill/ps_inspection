@@ -30,6 +30,7 @@ class HomeScreen : Fragment() {
 
     private val sharedViewModel: SharedInspectionViewModel by activityViewModels()
     private lateinit var autoSaveManager: AutoSaveManager
+    private var pendingWeatherRefresh = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -53,13 +54,19 @@ class HomeScreen : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             sharedViewModel.weatherData.collectLatest { weather ->
                 weather?.let { w ->
-                    binding.etOutdoorTemp.setText(String.format("%.1f", w.temperature))
+                    // Автопогода заполняет только пустое поле. Ручную температуру
+                    // наружного воздуха она не перезаписывает — только по кнопке.
+                    if (sharedViewModel.outdoorTemp.value.isBlank() || pendingWeatherRefresh) {
+                        pendingWeatherRefresh = false
+                        binding.etOutdoorTemp.setText(String.format("%.1f", w.temperature))
+                    }
                     binding.tvWeatherCondition.text = w.condition
                 }
             }
         }
 
         binding.btnRefreshWeather.setOnClickListener {
+            pendingWeatherRefresh = true
             sharedViewModel.fetchWeather(61.22, 76.64)
             Toast.makeText(requireContext(), "🔄 Погода обновляется...", Toast.LENGTH_SHORT).show()
         }
@@ -153,6 +160,7 @@ class HomeScreen : Fragment() {
      * Сохраняет текущие данные в AutoSaveManager
      */
     private fun saveCurrentData() {
+        if (!sharedViewModel.isDataReady) return
         val oru35 = sharedViewModel.oru35Data.value
         val oru220 = sharedViewModel.oru220Data.value
         val atg = sharedViewModel.atgData.value

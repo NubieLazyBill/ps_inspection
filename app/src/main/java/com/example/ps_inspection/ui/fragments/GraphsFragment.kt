@@ -22,6 +22,8 @@ import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.ValueFormatter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -35,6 +37,7 @@ class GraphsFragment : Fragment() {
     private lateinit var chart: LineChart
     private lateinit var tvTitle: TextView
     private lateinit var tvEmpty: TextView
+    private var graphLoadJob: Job? = null
 
     // ===== ВСЕ ДАННЫЕ =====
 
@@ -557,7 +560,10 @@ class GraphsFragment : Fragment() {
         val keys = selectedParam.second
         val paramName = selectedParam.first
 
-        lifecycleScope.launch {
+        // Новый запрос отменяет предыдущий: иначе поздний ответ старого
+        // параметра мог перерисовать график поверх только что выбранного.
+        graphLoadJob?.cancel()
+        graphLoadJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val sheetsService = GoogleSheetsService(requireContext())
                 val allData = withContext(Dispatchers.IO) { sheetsService.getAllInspections() }
@@ -656,7 +662,9 @@ class GraphsFragment : Fragment() {
                 val padding = ((maxValue - minValue) * 0.1f).coerceAtLeast(0.5f)
 
                 chart.axisLeft.apply {
-                    axisMinimum = (minValue - padding).coerceAtLeast(0f)
+                    // Уровень масла может быть отрицательным (до -60), поэтому
+                    // нулевая нижняя граница обрезала бы корректные значения.
+                    axisMinimum = minValue - padding
                     axisMaximum = maxValue + padding
                     textSize = 12f
                     setDrawGridLines(true)
@@ -668,6 +676,8 @@ class GraphsFragment : Fragment() {
                 chart.data = LineData(dataSet)
                 chart.invalidate()
 
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e("GRAPHS_DEBUG", "Ошибка загрузки", e)
                 showEmpty(true)

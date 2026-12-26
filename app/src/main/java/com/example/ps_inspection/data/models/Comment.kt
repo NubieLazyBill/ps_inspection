@@ -7,11 +7,26 @@ import java.util.Locale
 data class Comment(
     val text: String,
     val timestamp: Long = System.currentTimeMillis(),
-    val author: String? = null  // ← nullable
+    val author: String? = null,  // ← nullable
+    val id: String? = null,
+    val updatedAt: Long? = null,
+    /** Время успешной синхронизации этой версии с Google Sheets. */
+    val syncedAt: Long? = null
 ) {
-    fun getFormattedTime(): String {
-        val format = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
+    fun effectiveUpdatedAt(): Long = updatedAt ?: timestamp
+
+    fun getFormattedDate(): String {
+        val format = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
         return format.format(Date(timestamp))
+    }
+
+    fun getFormattedTimeOfDay(): String {
+        val format = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+        return format.format(Date(timestamp))
+    }
+
+    fun getFormattedTime(): String {
+        return "${getFormattedDate()} ${getFormattedTimeOfDay()}"
     }
 
     fun getFormattedTimeShort(): String {
