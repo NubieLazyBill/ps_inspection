@@ -243,6 +243,16 @@ class UpdateActivity : AppCompatActivity() {
                 clipData = ClipData.newRawUri("APK", uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
+            // Явно выбираем системный установщик пакетов. Без этого Android
+            // может показать общий выбор приложений (файловые менеджеры и т.п.).
+            val installer = packageManager.queryIntentActivities(intent, 0)
+                .firstOrNull { candidate ->
+                    val info = candidate.activityInfo
+                    info.packageName == "com.google.android.packageinstaller" ||
+                        info.packageName == "com.android.packageinstaller" ||
+                        info.name.contains("PackageInstaller", ignoreCase = true)
+                }
+            installer?.let { intent.setPackage(it.activityInfo.packageName) }
             startActivity(intent)
             binding.tvUpdateStatus.text = "Открыт системный установщик. Подтвердите обновление."
         } catch (e: Exception) {
