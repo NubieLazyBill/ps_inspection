@@ -1,6 +1,8 @@
 package com.example.ps_inspection.ui.fragments
 
 import android.os.Bundle
+import android.content.Context
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -23,6 +25,14 @@ import android.widget.PopupMenu
 import androidx.appcompat.widget.Toolbar
 import android.view.MenuItem
 import com.example.ps_inspection.data.repositories.SettingsManager
+import com.example.ps_inspection.data.services.UpdateCheckResult
+import com.example.ps_inspection.data.services.UpdateManager
+import com.example.ps_inspection.ui.UpdateActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 
 class MainMenuFragment : Fragment() {
@@ -57,6 +67,9 @@ class MainMenuFragment : Fragment() {
         // ✅ ИСПРАВЛЕНО: проверяем, есть ли выбранный пользователь
         if (!userManager.hasSelectedUser()) {
             showUserSelectionWithPasswordDialog(isFirstLaunch = true)
+        }
+        if (userManager.hasSelectedUser()) {
+            checkUpdatesSilently()
         }
 
         binding.cardUserSelect.setOnClickListener {
@@ -240,11 +253,48 @@ class MainMenuFragment : Fragment() {
                 showSettingsDialog()  // ← ВЫЗЫВАЕМ ДИАЛОГ НАСТРОЕК
                 true
             }
+            R.id.menu_check_updates -> {
+                startActivity(Intent(requireContext(), UpdateActivity::class.java))
+                true
+            }
             R.id.menu_about -> {
                 showAboutDialog()
                 true
             }
             else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    /**
+     * Автопроверка обновлений не чаще раза в сутки. Если доступен новый релиз,
+     * предлагаем открыть экран обновления; «Позже» больше не беспокоит для этого тега.
+     */
+    private fun checkUpdatesSilently() {
+        val prefs = requireContext().getSharedPreferences("app_update_prefs", Context.MODE_PRIVATE)
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+        if (prefs.getString("last_auto_check_date", null) == today) return
+        prefs.edit().putString("last_auto_check_date", today).apply()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            when (val result = UpdateManager(requireContext()).checkLatestRelease()) {
+                is UpdateCheckResult.Available -> {
+                    if (!isAdded || _binding == null) return@launch
+                    if (prefs.getString("last_prompted_tag", null) == result.update.tagName) return@launch
+                    prefs.edit().putString("last_prompted_tag", result.update.tagName).apply()
+                    var message = result.update.notes.ifBlank { "Доступна новая версия приложения." }
+                    if (message.length > 1200) message = message.take(1200) + "…"
+                    AlertDialog.Builder(requireContext())
+                        .setTitle("Доступно обновление ${result.update.versionName}")
+                        .setMessage(message)
+                        .setPositiveButton("Обновить") { _, _ ->
+                            startActivity(Intent(requireContext(), UpdateActivity::class.java))
+                        }
+                        .setNegativeButton("Позже", null)
+                        .show()
+                }
+                UpdateCheckResult.UpToDate -> Unit
+                is UpdateCheckResult.Error -> Unit
+            }
         }
     }
 

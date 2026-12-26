@@ -14,6 +14,8 @@ import com.example.ps_inspection.data.utils.SheetComment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 
 class GoogleSheetsService(private val context: Context) {
@@ -411,13 +413,29 @@ class GoogleSheetsService(private val context: Context) {
                 val allData = getAllInspections()
                 if (allData.isNullOrEmpty()) return@withContext emptyMap()
 
-                // Сортируем по дате (последний осмотр будет последним)
-                val sortedData = allData.sortedBy { it["Дата"] + " " + it["Время"] }
-                val lastInspection = sortedData.lastOrNull() ?: return@withContext emptyMap()
+                // Сравниваем настоящие даты, а не строки: иначе «31.12.2025»
+                // считалось бы позже «01.01.2026». При равном времени берём
+                // строку, которая расположена ниже в листе (более поздняя).
+                val dateFormat = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
+                    .apply { isLenient = false }
+                var lastInspection: Map<String, String>? = null
+                var lastTimestamp = Long.MIN_VALUE
+                for (row in allData) {
+                    val timestamp = try {
+                        dateFormat.parse("${row["Дата"] ?: ""} ${row["Время"] ?: ""}")?.time
+                    } catch (_: Exception) {
+                        null
+                    } ?: continue
+                    if (timestamp >= lastTimestamp) {
+                        lastTimestamp = timestamp
+                        lastInspection = row
+                    }
+                }
+                val latest = lastInspection ?: return@withContext emptyMap()
 
                 val result = mutableMapOf<String, String>()
                 for (key in parameterKeys) {
-                    val value = lastInspection[key]?.trim()
+                    val value = latest[key]?.trim()
                     if (!value.isNullOrBlank() && value != "-" && value != "○") {
                         result[key] = value
                     }

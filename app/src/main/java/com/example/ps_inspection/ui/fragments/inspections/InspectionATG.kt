@@ -20,6 +20,7 @@ import com.example.ps_inspection.R
 import com.example.ps_inspection.data.models.Comment
 import com.example.ps_inspection.data.models.InspectionATGData
 import com.example.ps_inspection.data.repositories.InspectionMediaManager
+import com.example.ps_inspection.data.repositories.LastInspectionManager
 import com.example.ps_inspection.viewmodel.SharedInspectionViewModel
 import com.example.ps_inspection.databinding.FragmentInspectionAtgBinding
 import com.example.ps_inspection.ui.fragments.dialogs.CommentsDialogFragment
@@ -43,6 +44,10 @@ class InspectionATG : Fragment() {
     private var isUpdatingUIFromViewModel = false
 
     private lateinit var mediaManager: InspectionMediaManager
+
+    private val lastInspectionManager: LastInspectionManager by lazy {
+        LastInspectionManager(requireContext())
+    }
 
     // Маппинг для кнопок комментариев
     private val commentButtons = mutableMapOf<ImageButton, String>()
@@ -77,6 +82,7 @@ class InspectionATG : Fragment() {
         setupInputListeners()
         setupMediaButtons()
         updatePhotoButtonsState()
+        setupPreviousValueHints()
     }
 
     private fun updatePhotoButtonsState() {
@@ -973,5 +979,211 @@ class InspectionATG : Fragment() {
     companion object {
         @JvmStatic
         fun newInstance() = InspectionATG()
+    }
+
+    /** Подсказки: последние значения из Google Sheets, при недоступности — локальный прошлый осмотр. */
+    private fun setupPreviousValueHints() {
+        val previous = lastInspectionManager.getLastAtgData()
+        val localValues: Map<String, String> = if (previous == null) emptyMap() else mapOf(
+            "2 АТГ С бак" to previous.atg2_c_oil_tank,
+            "2 АТГ С РПН" to previous.atg2_c_oil_rpn,
+            "2 АТГ С давл500" to previous.atg2_c_pressure_500,
+            "2 АТГ С давл220" to previous.atg2_c_pressure_220,
+            "2 АТГ С ТС1" to previous.atg2_c_temp_ts1,
+            "2 АТГ С ТС2" to previous.atg2_c_temp_ts2,
+            "2 АТГ С насос1" to previous.atg2_c_pump_group1,
+            "2 АТГ С насос2" to previous.atg2_c_pump_group2,
+            "2 АТГ С насос3" to previous.atg2_c_pump_group3,
+            "2 АТГ С насос4" to previous.atg2_c_pump_group4,
+            "2 АТГ В бак" to previous.atg2_b_oil_tank,
+            "2 АТГ В РПН" to previous.atg2_b_oil_rpn,
+            "2 АТГ В давл500" to previous.atg2_b_pressure_500,
+            "2 АТГ В давл220" to previous.atg2_b_pressure_220,
+            "2 АТГ В ТС1" to previous.atg2_b_temp_ts1,
+            "2 АТГ В ТС2" to previous.atg2_b_temp_ts2,
+            "2 АТГ В насос1" to previous.atg2_b_pump_group1,
+            "2 АТГ В насос2" to previous.atg2_b_pump_group2,
+            "2 АТГ В насос3" to previous.atg2_b_pump_group3,
+            "2 АТГ В насос4" to previous.atg2_b_pump_group4,
+            "2 АТГ А бак" to previous.atg2_a_oil_tank,
+            "2 АТГ А РПН" to previous.atg2_a_oil_rpn,
+            "2 АТГ А давл500" to previous.atg2_a_pressure_500,
+            "2 АТГ А давл220" to previous.atg2_a_pressure_220,
+            "2 АТГ А ТС1" to previous.atg2_a_temp_ts1,
+            "2 АТГ А ТС2" to previous.atg2_a_temp_ts2,
+            "2 АТГ А насос1" to previous.atg2_a_pump_group1,
+            "2 АТГ А насос2" to previous.atg2_a_pump_group2,
+            "2 АТГ А насос3" to previous.atg2_a_pump_group3,
+            "2 АТГ А насос4" to previous.atg2_a_pump_group4,
+            "АТГ рез бак" to previous.atg_reserve_oil_tank,
+            "АТГ рез РПН" to previous.atg_reserve_oil_rpn,
+            "АТГ рез давл500" to previous.atg_reserve_pressure_500,
+            "АТГ рез давл220" to previous.atg_reserve_pressure_220,
+            "АТГ рез ТС1" to previous.atg_reserve_temp_ts1,
+            "АТГ рез ТС2" to previous.atg_reserve_temp_ts2,
+            "АТГ рез насос1" to previous.atg_reserve_pump_group1,
+            "АТГ рез насос2" to previous.atg_reserve_pump_group2,
+            "АТГ рез насос3" to previous.atg_reserve_pump_group3,
+            "АТГ рез насос4" to previous.atg_reserve_pump_group4,
+            "ТН-35 2АТГ" to previous.tn352atg,
+            "ТН-35 3АТГ" to previous.tn353atg,
+            "3 АТГ С бак" to previous.atg3_c_oil_tank,
+            "3 АТГ С РПН" to previous.atg3_c_oil_rpn,
+            "3 АТГ С давл500" to previous.atg3_c_pressure_500,
+            "3 АТГ С давл220" to previous.atg3_c_pressure_220,
+            "3 АТГ С ТС1" to previous.atg3_c_temp_ts1,
+            "3 АТГ С ТС2" to previous.atg3_c_temp_ts2,
+            "3 АТГ С насос1" to previous.atg3_c_pump_group1,
+            "3 АТГ С насос2" to previous.atg3_c_pump_group2,
+            "3 АТГ С насос3" to previous.atg3_c_pump_group3,
+            "3 АТГ С насос4" to previous.atg3_c_pump_group4,
+            "3 АТГ В бак" to previous.atg3_b_oil_tank,
+            "3 АТГ В РПН" to previous.atg3_b_oil_rpn,
+            "3 АТГ В давл500" to previous.atg3_b_pressure_500,
+            "3 АТГ В давл220" to previous.atg3_b_pressure_220,
+            "3 АТГ В ТС1" to previous.atg3_b_temp_ts1,
+            "3 АТГ В ТС2" to previous.atg3_b_temp_ts2,
+            "3 АТГ В насос1" to previous.atg3_b_pump_group1,
+            "3 АТГ В насос2" to previous.atg3_b_pump_group2,
+            "3 АТГ В насос3" to previous.atg3_b_pump_group3,
+            "3 АТГ В насос4" to previous.atg3_b_pump_group4,
+            "3 АТГ А бак" to previous.atg3_a_oil_tank,
+            "3 АТГ А РПН" to previous.atg3_a_oil_rpn,
+            "3 АТГ А давл500" to previous.atg3_a_pressure_500,
+            "3 АТГ А давл220" to previous.atg3_a_pressure_220,
+            "3 АТГ А ТС1" to previous.atg3_a_temp_ts1,
+            "3 АТГ А ТС2" to previous.atg3_a_temp_ts2,
+            "3 АТГ А насос1" to previous.atg3_a_pump_group1,
+            "3 АТГ А насос2" to previous.atg3_a_pump_group2,
+            "3 АТГ А насос3" to previous.atg3_a_pump_group3,
+            "3 АТГ А насос4" to previous.atg3_a_pump_group4,
+            "Реактор С бак" to previous.reactor_c_oil_tank,
+            "Реактор С давл500" to previous.reactor_c_pressure_500,
+            "Реактор С ТС" to previous.reactor_c_temp_ts,
+            "Реактор С насос1" to previous.reactor_c_pump_group1,
+            "Реактор С насос2" to previous.reactor_c_pump_group2,
+            "Реактор С насос3" to previous.reactor_c_pump_group3,
+            "Реактор С ТТ нейтр" to previous.reactor_c_tt_neutral,
+            "Реактор В бак" to previous.reactor_b_oil_tank,
+            "Реактор В давл500" to previous.reactor_b_pressure_500,
+            "Реактор В ТС" to previous.reactor_b_temp_ts,
+            "Реактор В насос1" to previous.reactor_b_pump_group1,
+            "Реактор В насос2" to previous.reactor_b_pump_group2,
+            "Реактор В насос3" to previous.reactor_b_pump_group3,
+            "Реактор В ТТ нейтр" to previous.reactor_b_tt_neutral,
+            "Реактор А бак" to previous.reactor_a_oil_tank,
+            "Реактор А давл500" to previous.reactor_a_pressure_500,
+            "Реактор А ТС" to previous.reactor_a_temp_ts,
+            "Реактор А насос1" to previous.reactor_a_pump_group1,
+            "Реактор А насос2" to previous.reactor_a_pump_group2,
+            "Реактор А насос3" to previous.reactor_a_pump_group3,
+            "Реактор А ТТ нейтр" to previous.reactor_a_tt_neutral
+        )
+        val hintViews: Map<String, View> = mapOf(
+            "2 АТГ С бак" to binding.atg2COilTank,
+            "2 АТГ С РПН" to binding.atg2COilRpn,
+            "2 АТГ С давл500" to binding.atg2CPressure500,
+            "2 АТГ С давл220" to binding.atg2CPressure220,
+            "2 АТГ С ТС1" to binding.atg2CTempTs1,
+            "2 АТГ С ТС2" to binding.atg2CTempTs2,
+            "2 АТГ С насос1" to binding.atg2CPumpGroup1,
+            "2 АТГ С насос2" to binding.atg2CPumpGroup2,
+            "2 АТГ С насос3" to binding.atg2CPumpGroup3,
+            "2 АТГ С насос4" to binding.atg2CPumpGroup4,
+            "2 АТГ В бак" to binding.atg2BOilTank,
+            "2 АТГ В РПН" to binding.atg2BOilRpn,
+            "2 АТГ В давл500" to binding.atg2BPressure500,
+            "2 АТГ В давл220" to binding.atg2BPressure220,
+            "2 АТГ В ТС1" to binding.atg2BTempTs1,
+            "2 АТГ В ТС2" to binding.atg2BTempTs2,
+            "2 АТГ В насос1" to binding.atg2BPumpGroup1,
+            "2 АТГ В насос2" to binding.atg2BPumpGroup2,
+            "2 АТГ В насос3" to binding.atg2BPumpGroup3,
+            "2 АТГ В насос4" to binding.atg2BPumpGroup4,
+            "2 АТГ А бак" to binding.atg2AOilTank,
+            "2 АТГ А РПН" to binding.atg2AOilRpn,
+            "2 АТГ А давл500" to binding.atg2APressure500,
+            "2 АТГ А давл220" to binding.atg2APressure220,
+            "2 АТГ А ТС1" to binding.atg2ATempTs1,
+            "2 АТГ А ТС2" to binding.atg2ATempTs2,
+            "2 АТГ А насос1" to binding.atg2APumpGroup1,
+            "2 АТГ А насос2" to binding.atg2APumpGroup2,
+            "2 АТГ А насос3" to binding.atg2APumpGroup3,
+            "2 АТГ А насос4" to binding.atg2APumpGroup4,
+            "АТГ рез бак" to binding.atgReserveOilTank,
+            "АТГ рез РПН" to binding.atgReserveOilRpn,
+            "АТГ рез давл500" to binding.atgReservePressure500,
+            "АТГ рез давл220" to binding.atgReservePressure220,
+            "АТГ рез ТС1" to binding.atgReserveTempTs1,
+            "АТГ рез ТС2" to binding.atgReserveTempTs2,
+            "АТГ рез насос1" to binding.atgReservePumpGroup1,
+            "АТГ рез насос2" to binding.atgReservePumpGroup2,
+            "АТГ рез насос3" to binding.atgReservePumpGroup3,
+            "АТГ рез насос4" to binding.atgReservePumpGroup4,
+            "ТН-35 2АТГ" to binding.etTn352atg,
+            "ТН-35 3АТГ" to binding.etTn353atg,
+            "3 АТГ С бак" to binding.atg3COilTank,
+            "3 АТГ С РПН" to binding.atg3COilRpn,
+            "3 АТГ С давл500" to binding.atg3CPressure500,
+            "3 АТГ С давл220" to binding.atg3CPressure220,
+            "3 АТГ С ТС1" to binding.atg3CTempTs1,
+            "3 АТГ С ТС2" to binding.atg3CTempTs2,
+            "3 АТГ С насос1" to binding.atg3CPumpGroup1,
+            "3 АТГ С насос2" to binding.atg3CPumpGroup2,
+            "3 АТГ С насос3" to binding.atg3CPumpGroup3,
+            "3 АТГ С насос4" to binding.atg3CPumpGroup4,
+            "3 АТГ В бак" to binding.atg3BOilTank,
+            "3 АТГ В РПН" to binding.atg3BOilRpn,
+            "3 АТГ В давл500" to binding.atg3BPressure500,
+            "3 АТГ В давл220" to binding.atg3BPressure220,
+            "3 АТГ В ТС1" to binding.atg3BTempTs1,
+            "3 АТГ В ТС2" to binding.atg3BTempTs2,
+            "3 АТГ В насос1" to binding.atg3BPumpGroup1,
+            "3 АТГ В насос2" to binding.atg3BPumpGroup2,
+            "3 АТГ В насос3" to binding.atg3BPumpGroup3,
+            "3 АТГ В насос4" to binding.atg3BPumpGroup4,
+            "3 АТГ А бак" to binding.atg3AOilTank,
+            "3 АТГ А РПН" to binding.atg3AOilRpn,
+            "3 АТГ А давл500" to binding.atg3APressure500,
+            "3 АТГ А давл220" to binding.atg3APressure220,
+            "3 АТГ А ТС1" to binding.atg3ATempTs1,
+            "3 АТГ А ТС2" to binding.atg3ATempTs2,
+            "3 АТГ А насос1" to binding.atg3APumpGroup1,
+            "3 АТГ А насос2" to binding.atg3APumpGroup2,
+            "3 АТГ А насос3" to binding.atg3APumpGroup3,
+            "3 АТГ А насос4" to binding.atg3APumpGroup4,
+            "Реактор С бак" to binding.reactorCOilTank,
+            "Реактор С давл500" to binding.reactorCPressure500,
+            "Реактор С ТС" to binding.reactorCTempTs,
+            "Реактор С насос1" to binding.reactorCPumpGroup1,
+            "Реактор С насос2" to binding.reactorCPumpGroup2,
+            "Реактор С насос3" to binding.reactorCPumpGroup3,
+            "Реактор С ТТ нейтр" to binding.reactorCTtNeutral,
+            "Реактор В бак" to binding.reactorBOilTank,
+            "Реактор В давл500" to binding.reactorBPressure500,
+            "Реактор В ТС" to binding.reactorBTempTs,
+            "Реактор В насос1" to binding.reactorBPumpGroup1,
+            "Реактор В насос2" to binding.reactorBPumpGroup2,
+            "Реактор В насос3" to binding.reactorBPumpGroup3,
+            "Реактор В ТТ нейтр" to binding.reactorBTtNeutral,
+            "Реактор А бак" to binding.reactorAOilTank,
+            "Реактор А давл500" to binding.reactorAPressure500,
+            "Реактор А ТС" to binding.reactorATempTs,
+            "Реактор А насос1" to binding.reactorAPumpGroup1,
+            "Реактор А насос2" to binding.reactorAPumpGroup2,
+            "Реактор А насос3" to binding.reactorAPumpGroup3,
+            "Реактор А ТТ нейтр" to binding.reactorATtNeutral
+        )
+        viewLifecycleOwner.lifecycleScope.launch {
+            sharedViewModel.lastValuesFromSheets.collect { sheetValues ->
+                InspectionHints.apply(
+                    requireContext(),
+                    hintViews.map { (label, view) ->
+                        InspectionHintTarget(view, sheetValues[label] ?: localValues[label], label)
+                    }
+                )
+            }
+        }
+        sharedViewModel.loadLastValuesFromSheets(hintViews.keys.toList())
     }
 }

@@ -18,6 +18,7 @@ import com.example.ps_inspection.R
 import com.example.ps_inspection.data.models.Comment
 import com.example.ps_inspection.data.models.InspectionBuildingsData
 import com.example.ps_inspection.data.repositories.InspectionMediaManager
+import com.example.ps_inspection.data.repositories.LastInspectionManager
 import com.example.ps_inspection.viewmodel.SharedInspectionViewModel
 import com.example.ps_inspection.ui.fragments.dialogs.CommentsDialogFragment
 import com.example.ps_inspection.ui.fragments.dialogs.MediaDialogFragment
@@ -31,6 +32,10 @@ class InspectionBuildings : Fragment() {
 
     private val sharedViewModel: SharedInspectionViewModel by activityViewModels()
     private lateinit var mediaManager: InspectionMediaManager
+
+    private val lastInspectionManager: LastInspectionManager by lazy {
+        LastInspectionManager(requireContext())
+    }
 
     private var isUpdatingUIFromViewModel = false
 
@@ -65,6 +70,7 @@ class InspectionBuildings : Fragment() {
         setupMediaButtons()
         updatePhotoButtonsState()
         refreshAllStates()
+        setupPreviousValueHints()
     }
 
     private fun setupMediaButtons() {
@@ -381,5 +387,85 @@ class InspectionBuildings : Fragment() {
     companion object {
         @JvmStatic
         fun newInstance() = InspectionBuildings()
+    }
+
+    /** Подсказки: последние значения из Google Sheets, при недоступности — локальный прошлый осмотр. */
+    private fun setupPreviousValueHints() {
+        val previous = lastInspectionManager.getLastBuildingsData()
+        val localValues: Map<String, String> = if (previous == null) emptyMap() else mapOf(
+            "Компр1 арматура" to previous.compressor1Valve,
+            "Компр1 обогрев" to previous.compressor1Heating,
+            "Баллон1 арматура" to previous.ballroom1Valve,
+            "Баллон1 обогрев" to previous.ballroom1Heating,
+            "Компр2 арматура" to previous.compressor2Valve,
+            "Компр2 обогрев" to previous.compressor2Heating,
+            "Баллон2 арматура" to previous.ballroom2Valve,
+            "Баллон2 обогрев" to previous.ballroom2Heating,
+            "КПЗ ОПУ арматура" to previous.kpzOpuValve,
+            "КПЗ ОПУ обогрев" to previous.kpzOpuHeating,
+            "КПЗ-2 арматура" to previous.kpz2Valve,
+            "КПЗ-2 обогрев" to previous.kpz2Heating,
+            "НПТ арматура" to previous.firePumpValve,
+            "НПТ обогрев" to previous.firePumpHeating,
+            "Мастерская обогрев" to previous.workshopHeating,
+            "Артскважина обогрев" to previous.artWellHeating,
+            "Артез скважина обогрев" to previous.artesianWellHeating,
+            "Помещ АБ обогрев" to previous.roomAbHeating,
+            "Подвал обогрев" to previous.basementHeating,
+            "Компр1 темп" to previous.compressor1Temp,
+            "Баллон1 темп" to previous.ballroom1Temp,
+            "Компр2 темп" to previous.compressor2Temp,
+            "Баллон2 темп" to previous.ballroom2Temp,
+            "КПЗ ОПУ темп" to previous.kpzOpuTemp,
+            "КПЗ-2 темп" to previous.kpz2Temp,
+            "НПТ темп" to previous.firePumpTemp,
+            "Мастерская темп" to previous.workshopTemp,
+            "Помещ АБ темп" to previous.roomAbTemp,
+            "Подвал темп" to previous.basementTemp,
+            "НПТ уровень воды" to previous.firePumpWaterLevel
+        )
+        val hintViews: Map<String, View?> = mapOf(
+            "Компр1 арматура" to findImageButton(R.id.btnCompressor1Valve),
+            "Компр1 обогрев" to findImageButton(R.id.btnCompressor1Heating),
+            "Баллон1 арматура" to findImageButton(R.id.btnBallroom1Valve),
+            "Баллон1 обогрев" to findImageButton(R.id.btnBallroom1Heating),
+            "Компр2 арматура" to findImageButton(R.id.btnCompressor2Valve),
+            "Компр2 обогрев" to findImageButton(R.id.btnCompressor2Heating),
+            "Баллон2 арматура" to findImageButton(R.id.btnBallroom2Valve),
+            "Баллон2 обогрев" to findImageButton(R.id.btnBallroom2Heating),
+            "КПЗ ОПУ арматура" to findImageButton(R.id.btnKpzOpuValve),
+            "КПЗ ОПУ обогрев" to findImageButton(R.id.btnKpzOpuHeating),
+            "КПЗ-2 арматура" to findImageButton(R.id.btnKpz2Valve),
+            "КПЗ-2 обогрев" to findImageButton(R.id.btnKpz2Heating),
+            "НПТ арматура" to findImageButton(R.id.btnFirePumpValve),
+            "НПТ обогрев" to findImageButton(R.id.btnFirePumpHeating),
+            "Мастерская обогрев" to findImageButton(R.id.btnWorkshopHeating),
+            "Артскважина обогрев" to findImageButton(R.id.btnArtWellHeating),
+            "Артез скважина обогрев" to findImageButton(R.id.btnArtesianWellHeating),
+            "Помещ АБ обогрев" to findImageButton(R.id.btnRoomAbHeating),
+            "Подвал обогрев" to findImageButton(R.id.btnBasementHeating),
+            "Компр1 темп" to findEditText(R.id.etCompressor1Temp),
+            "Баллон1 темп" to findEditText(R.id.etBallroom1Temp),
+            "Компр2 темп" to findEditText(R.id.etCompressor2Temp),
+            "Баллон2 темп" to findEditText(R.id.etBallroom2Temp),
+            "КПЗ ОПУ темп" to findEditText(R.id.etKpzOpuTemp),
+            "КПЗ-2 темп" to findEditText(R.id.etKpz2Temp),
+            "НПТ темп" to findEditText(R.id.etFirePumpTemp),
+            "Мастерская темп" to findEditText(R.id.etWorkshopTemp),
+            "Помещ АБ темп" to findEditText(R.id.etRoomAbTemp),
+            "Подвал темп" to findEditText(R.id.etBasementTemp),
+            "НПТ уровень воды" to findEditText(R.id.etFirePumpWaterLevel)
+        )
+        viewLifecycleOwner.lifecycleScope.launch {
+            sharedViewModel.lastValuesFromSheets.collect { sheetValues ->
+                InspectionHints.apply(
+                    requireContext(),
+                    hintViews.map { (label, view) ->
+                        InspectionHintTarget(view, sheetValues[label] ?: localValues[label], label)
+                    }
+                )
+            }
+        }
+        sharedViewModel.loadLastValuesFromSheets(hintViews.keys.toList())
     }
 }

@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.ps_inspection.data.models.Comment
 import com.example.ps_inspection.data.models.InspectionORU220Data
 import com.example.ps_inspection.data.repositories.InspectionMediaManager
+import com.example.ps_inspection.data.repositories.LastInspectionManager
 import com.example.ps_inspection.viewmodel.SharedInspectionViewModel
 import com.example.ps_inspection.databinding.FragmentInspectionORU220Binding
 import com.example.ps_inspection.ui.fragments.dialogs.CommentsDialogFragment
@@ -28,6 +29,10 @@ class InspectionORU220 : Fragment() {
 
     private val sharedViewModel: SharedInspectionViewModel by activityViewModels()
     private lateinit var mediaManager: InspectionMediaManager
+
+    private val lastInspectionManager: LastInspectionManager by lazy {
+        LastInspectionManager(requireContext())
+    }
 
     private var isUpdatingUIFromViewModel = false
 
@@ -60,6 +65,7 @@ class InspectionORU220 : Fragment() {
         setupMediaButtons()
         setupFillButtons()
         updatePhotoButtonsState()
+        setupPreviousValueHints()
 
         binding.btnFillAllTn1.setOnClickListener {
             fillAllTn220(binding.tn1UpperA, binding.tn1UpperB, binding.tn1UpperC,
@@ -934,5 +940,173 @@ class InspectionORU220 : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    /** Подсказки: последние значения из Google Sheets, при недоступности — локальный прошлый осмотр. */
+    private fun setupPreviousValueHints() {
+        val previous = lastInspectionManager.getLastOru220Data()
+        val localValues: Map<String, String> = if (previous == null) emptyMap() else mapOf(
+            "Мирная прод А" to previous.purgingMirnayaA,
+            "Мирная прод В" to previous.purgingMirnayaB,
+            "Мирная прод С" to previous.purgingMirnayaC,
+            "Мирная ТТ масло А" to previous.oilMirnayaA,
+            "Мирная ТТ масло В" to previous.oilMirnayaB,
+            "Мирная ТТ масло С" to previous.oilMirnayaC,
+            "Топаз прод А" to previous.purgingTopazA,
+            "Топаз прод В" to previous.purgingTopazB,
+            "Топаз прод С" to previous.purgingTopazC,
+            "Топаз ТТ масло А" to previous.oilTopazA,
+            "Топаз ТТ масло В" to previous.oilTopazB,
+            "Топаз ТТ масло С" to previous.oilTopazC,
+            "ОВ прод А" to previous.purgingOvA,
+            "ОВ прод В" to previous.purgingOvB,
+            "ОВ прод С" to previous.purgingOvC,
+            "ОВ ТТ масло А" to previous.oilOvA,
+            "ОВ ТТ масло В" to previous.oilOvB,
+            "ОВ ТТ масло С" to previous.oilOvC,
+            "ТН-220 ОСШ верх" to previous.tnOsshFvUpper,
+            "ТН-220 ОСШ низ" to previous.tnOsshFvLower,
+            "В-220 2АТГ прод А" to previous.purgingV2atgA,
+            "В-220 2АТГ прод В" to previous.purgingV2atgB,
+            "В-220 2АТГ прод С" to previous.purgingV2atgC,
+            "2АТГ ТТ масло А" to previous.oilTt2atgA,
+            "2АТГ ТТ масло В" to previous.oilTt2atgB,
+            "2АТГ ТТ масло С" to previous.oilTt2atgC,
+            "ШСВ-220 прод А" to previous.purgingShSV220A,
+            "ШСВ-220 прод В" to previous.purgingShSV220B,
+            "ШСВ-220 прод С" to previous.purgingShSV220C,
+            "ШСВ ТТ масло А" to previous.oilTtShSV220A,
+            "ШСВ ТТ масло В" to previous.oilTtShSV220B,
+            "ШСВ ТТ масло С" to previous.oilTtShSV220C,
+            "В-220 3АТГ прод А" to previous.purgingV3atgA,
+            "В-220 3АТГ прод В" to previous.purgingV3atgB,
+            "В-220 3АТГ прод С" to previous.purgingV3atgC,
+            "3АТГ ТТ масло А" to previous.oilTt3atgA,
+            "3АТГ ТТ масло В" to previous.oilTt3atgB,
+            "3АТГ ТТ масло С" to previous.oilTt3atgC,
+            "Орбита прод А" to previous.purgingOrbitaA,
+            "Орбита прод В" to previous.purgingOrbitaB,
+            "Орбита прод С" to previous.purgingOrbitaC,
+            "Орбита ТТ масло А" to previous.oilOrbitaA,
+            "Орбита ТТ масло В" to previous.oilOrbitaB,
+            "Орбита ТТ масло С" to previous.oilOrbitaC,
+            "Факел прод А" to previous.purgingFakelA,
+            "Факел прод В" to previous.purgingFakelB,
+            "Факел прод С" to previous.purgingFakelC,
+            "Факел ТТ масло А" to previous.oilFakelA,
+            "Факел ТТ масло В" to previous.oilFakelB,
+            "Факел ТТ масло С" to previous.oilFakelC,
+            "Комета-1 прод А" to previous.purgingCometa1A,
+            "Комета-1 прод В" to previous.purgingCometa1B,
+            "Комета-1 прод С" to previous.purgingCometa1C,
+            "Комета-1 ТТ масло А" to previous.oilCometa1A,
+            "Комета-1 ТТ масло В" to previous.oilCometa1B,
+            "Комета-1 ТТ масло С" to previous.oilCometa1C,
+            "Комета-2 прод А" to previous.purgingCometa2A,
+            "Комета-2 прод В" to previous.purgingCometa2B,
+            "Комета-2 прод С" to previous.purgingCometa2C,
+            "Комета-2 ТТ масло А" to previous.oilCometa2A,
+            "Комета-2 ТТ масло В" to previous.oilCometa2B,
+            "Комета-2 ТТ масло С" to previous.oilCometa2C,
+            "1ТН-220 верх А" to previous.tn1UpperA,
+            "1ТН-220 верх В" to previous.tn1UpperB,
+            "1ТН-220 верх С" to previous.tn1UpperC,
+            "1ТН-220 низ А" to previous.tn1LowerA,
+            "1ТН-220 низ В" to previous.tn1LowerB,
+            "1ТН-220 низ С" to previous.tn1LowerC,
+            "2ТН-220 верх А" to previous.tn2UpperA,
+            "2ТН-220 верх В" to previous.tn2UpperB,
+            "2ТН-220 верх С" to previous.tn2UpperC,
+            "2ТН-220 низ А" to previous.tn2LowerA,
+            "2ТН-220 низ В" to previous.tn2LowerB,
+            "2ТН-220 низ С" to previous.tn2LowerC
+        )
+        val hintViews: Map<String, View> = mapOf(
+            "Мирная прод А" to binding.purgingMirnayaA,
+            "Мирная прод В" to binding.purgingMirnayaB,
+            "Мирная прод С" to binding.purgingMirnayaC,
+            "Мирная ТТ масло А" to binding.oilMirnayaA,
+            "Мирная ТТ масло В" to binding.oilMirnayaB,
+            "Мирная ТТ масло С" to binding.oilMirnayaC,
+            "Топаз прод А" to binding.purgingTopazA,
+            "Топаз прод В" to binding.purgingTopazB,
+            "Топаз прод С" to binding.purgingTopazC,
+            "Топаз ТТ масло А" to binding.oilTopazA,
+            "Топаз ТТ масло В" to binding.oilTopazB,
+            "Топаз ТТ масло С" to binding.oilTopazC,
+            "ОВ прод А" to binding.purgingOvA,
+            "ОВ прод В" to binding.purgingOvB,
+            "ОВ прод С" to binding.purgingOvC,
+            "ОВ ТТ масло А" to binding.oilOvA,
+            "ОВ ТТ масло В" to binding.oilOvB,
+            "ОВ ТТ масло С" to binding.oilOvC,
+            "ТН-220 ОСШ верх" to binding.tnOsshFvUpper,
+            "ТН-220 ОСШ низ" to binding.tnOsshFvLower,
+            "В-220 2АТГ прод А" to binding.purgingV2atgA,
+            "В-220 2АТГ прод В" to binding.purgingV2atgB,
+            "В-220 2АТГ прод С" to binding.purgingV2atgC,
+            "2АТГ ТТ масло А" to binding.oilTt2atgA,
+            "2АТГ ТТ масло В" to binding.oilTt2atgB,
+            "2АТГ ТТ масло С" to binding.oilTt2atgC,
+            "ШСВ-220 прод А" to binding.purgingShSVA,
+            "ШСВ-220 прод В" to binding.purgingShSVB,
+            "ШСВ-220 прод С" to binding.purgingShSVC,
+            "ШСВ ТТ масло А" to binding.oilTtShSVA,
+            "ШСВ ТТ масло В" to binding.oilTtShSVB,
+            "ШСВ ТТ масло С" to binding.oilTtShSVC,
+            "В-220 3АТГ прод А" to binding.purgingV3atgA,
+            "В-220 3АТГ прод В" to binding.purgingV3atgB,
+            "В-220 3АТГ прод С" to binding.purgingV3atgC,
+            "3АТГ ТТ масло А" to binding.oilTt3atgA,
+            "3АТГ ТТ масло В" to binding.oilTt3atgB,
+            "3АТГ ТТ масло С" to binding.oilTt3atgC,
+            "Орбита прод А" to binding.purgingOrbitaA,
+            "Орбита прод В" to binding.purgingOrbitaB,
+            "Орбита прод С" to binding.purgingOrbitaC,
+            "Орбита ТТ масло А" to binding.oilOrbitaA,
+            "Орбита ТТ масло В" to binding.oilOrbitaB,
+            "Орбита ТТ масло С" to binding.oilOrbitaC,
+            "Факел прод А" to binding.purgingFakelA,
+            "Факел прод В" to binding.purgingFakelB,
+            "Факел прод С" to binding.purgingFakelC,
+            "Факел ТТ масло А" to binding.oilFakelA,
+            "Факел ТТ масло В" to binding.oilFakelB,
+            "Факел ТТ масло С" to binding.oilFakelC,
+            "Комета-1 прод А" to binding.purgingCometa1A,
+            "Комета-1 прод В" to binding.purgingCometa1B,
+            "Комета-1 прод С" to binding.purgingCometa1C,
+            "Комета-1 ТТ масло А" to binding.oilCometa1A,
+            "Комета-1 ТТ масло В" to binding.oilCometa1B,
+            "Комета-1 ТТ масло С" to binding.oilCometa1C,
+            "Комета-2 прод А" to binding.purgingCometa2A,
+            "Комета-2 прод В" to binding.purgingCometa2B,
+            "Комета-2 прод С" to binding.purgingCometa2C,
+            "Комета-2 ТТ масло А" to binding.oilCometa2A,
+            "Комета-2 ТТ масло В" to binding.oilCometa2B,
+            "Комета-2 ТТ масло С" to binding.oilCometa2C,
+            "1ТН-220 верх А" to binding.tn1UpperA,
+            "1ТН-220 верх В" to binding.tn1UpperB,
+            "1ТН-220 верх С" to binding.tn1UpperC,
+            "1ТН-220 низ А" to binding.tn1LowerA,
+            "1ТН-220 низ В" to binding.tn1LowerB,
+            "1ТН-220 низ С" to binding.tn1LowerC,
+            "2ТН-220 верх А" to binding.tn2UpperA,
+            "2ТН-220 верх В" to binding.tn2UpperB,
+            "2ТН-220 верх С" to binding.tn2UpperC,
+            "2ТН-220 низ А" to binding.tn2LowerA,
+            "2ТН-220 низ В" to binding.tn2LowerB,
+            "2ТН-220 низ С" to binding.tn2LowerC
+        )
+        viewLifecycleOwner.lifecycleScope.launch {
+            sharedViewModel.lastValuesFromSheets.collect { sheetValues ->
+                InspectionHints.apply(
+                    requireContext(),
+                    hintViews.map { (label, view) ->
+                        InspectionHintTarget(view, sheetValues[label] ?: localValues[label], label)
+                    }
+                )
+            }
+        }
+        sharedViewModel.loadLastValuesFromSheets(hintViews.keys.toList())
     }
 }

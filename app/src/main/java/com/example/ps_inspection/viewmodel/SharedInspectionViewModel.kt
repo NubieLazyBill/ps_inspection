@@ -366,6 +366,9 @@ class SharedInspectionViewModel : ViewModel() {
 
     fun loadLastValuesFromSheets(parameterKeys: List<String>) {
         viewModelScope.launch {
+            // Не показываем подсказки от предыдущего открытого раздела, пока
+            // не пришёл ответ для текущего набора параметров.
+            _lastValuesFromSheets.value = emptyMap()
             val result = sheetsService.getLastValuesForParameters(parameterKeys)
             _lastValuesFromSheets.value = result
             Log.d("LastValues", "Загружено ${result.size} значений из Google Sheets")

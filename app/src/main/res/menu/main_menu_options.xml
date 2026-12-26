@@ -7,6 +7,11 @@
         android:icon="@android:drawable/ic_menu_preferences"
         app:showAsAction="never" />
     <item
+        android:id="@+id/menu_check_updates"
+        android:title="Проверить обновления"
+        android:icon="@android:drawable/ic_menu_upload"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/menu_about"
         android:title="О программе"
         android:icon="@android:drawable/ic_menu_info_details"

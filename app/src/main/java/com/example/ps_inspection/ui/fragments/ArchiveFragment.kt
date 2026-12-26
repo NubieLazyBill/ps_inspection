@@ -46,6 +46,7 @@ import com.example.ps_inspection.data.utils.mergeORU220
 import com.example.ps_inspection.data.utils.mergeORU35
 import com.example.ps_inspection.data.utils.mergeORU500
 import com.example.ps_inspection.ui.MainActivity
+import com.example.ps_inspection.ui.ArchiveViewerActivity
 import com.example.ps_inspection.ui.fragments.dialogs.GlobalCommentsDialog
 import com.example.ps_inspection.ui.fragments.dialogs.GlobalMediaDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -528,6 +529,7 @@ class ArchiveFragment : Fragment() {
         if (isDeleted) {
             options.add("♻️ Восстановить")
         } else {
+            options.add("👁️ Просмотреть")
             options.add("📤 Отправить (Excel)")
             options.add("📂 Открыть Excel")
             options.add("📥 Перенести данные")    // ← ОДИН ПУНКТ
@@ -540,14 +542,22 @@ class ArchiveFragment : Fragment() {
                 when {
                     isDeleted && which == 0 -> restoreDeletedArchive(archive)
                     !isDeleted -> when (which) {
-                        0 -> shareArchive(archive.fileName)
-                        1 -> openArchiveExcel(archive.fileName)
-                        2 -> showMergeDialog(archive.fileName)
-                        3 -> confirmDeleteArchive(archive)
+                        0 -> openArchiveViewer(archive.fileName)
+                        1 -> shareArchive(archive.fileName)
+                        2 -> openArchiveExcel(archive.fileName)
+                        3 -> showMergeDialog(archive.fileName)
+                        4 -> confirmDeleteArchive(archive)
                     }
                 }
             }
             .show()
+    }
+
+    private fun openArchiveViewer(fileName: String) {
+        startActivity(
+            Intent(requireContext(), ArchiveViewerActivity::class.java)
+                .putExtra(ArchiveViewerActivity.EXTRA_FILE_NAME, fileName)
+        )
     }
 
     private fun confirmDeleteArchive(archive: ArchiveItem) {
