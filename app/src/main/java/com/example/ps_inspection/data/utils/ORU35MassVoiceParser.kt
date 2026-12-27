@@ -127,10 +127,21 @@ object ORU35MassVoiceParser {
                         "V" -> "v35${anchor.number}tsn"
                         else -> return@forEachIndexed
                     }
-                    for (match in phaseValueRegex.findAll(segment)) {
+                    val explicitMatches = phaseValueRegex.findAll(segment).toList()
+                    for (match in explicitMatches) {
                         val phase = normalizePhase(match.groupValues[1]) ?: continue
                         val value = convertToNumber(match.groupValues[2]) ?: continue
                         results.add(VoiceParsedResult("$prefix$phase", value))
+                    }
+                    // «ТТ-35 2АТГ 0.6, 0.5, 0.5» — три значения без фаз идут
+                    // по порядку фаз А, В, С. Если фазы названы явно — берём их.
+                    if (explicitMatches.isEmpty()) {
+                        val bareValues = numberValueRegex.findAll(segment).take(3).toList()
+                        bareValues.forEachIndexed { index, match ->
+                            val value = convertToNumber(match.value) ?: return@forEachIndexed
+                            val suffix = listOf("A", "B", "C")[index]
+                            results.add(VoiceParsedResult("$prefix$suffix", value))
+                        }
                     }
                 }
             }
@@ -146,18 +157,57 @@ object ORU35MassVoiceParser {
             .replace('−', '-')
             .replace('–', '-')
             .replace('—', '-')
-        result = result.replace(Regex("""(?<![\p{L}\p{N}])(?:тэсэн|тэсн|тэцэн)(?![\p{L}\p{N}])"""), "тсн")
+        result = result.replace(
+            Regex("""(?<![\p{L}\p{N}])(?:т[эе]\s*[сц]\s*[эе]{1,2}\s*н)(?![\p{L}\p{N}])"""),
+            "тсн"
+        )
+
+        // Разговорные названия оборудования ОРУ-35.
+        result = result.replace(
+            Regex("""(?<![\p{L}\p{N}])т\s*э\s*т\s*э(?:\s*т?шк[а-я]{0,2})?(?![\p{L}\p{N}])"""),
+            "тт"
+        )
+        result = result.replace(
+            Regex("""(?<![\p{L}\p{N}])трансформатор(?:а|ы|ов)?\s+тока(?![\p{L}\p{N}])"""),
+            "тт"
+        )
+        result = result.replace(
+            Regex("""(?<![\p{L}\p{N}])(?:трансформатор|транс)(?![\p{L}\p{N}])"""),
+            "тсн"
+        )
+        result = result.replace(
+            Regex("""(?<![\p{L}\p{N}])собственных\s+нужд(?![\p{L}\p{N}])"""),
+            ""
+        )
+        result = result.replace(
+            Regex("""(?<![\p{L}\p{N}])выключател[ья]?(?![\p{L}\p{N}])"""),
+            "в"
+        )
+        result = result.replace(
+            Regex("""(?<![\p{L}\p{N}])(?:вэ|продувка)(?![\p{L}\p{N}])"""),
+            "в"
+        )
+        result = result.replace(
+            Regex("""(?<![\p{L}\p{N}])(?:уровень\s+)?масло(?![\p{L}\p{N}])"""),
+            "тт"
+        )
+
+        // «4-й», «4й», «4ый» → 4.
+        result = result.replace(
+            Regex("""(\d)\s*[- ]?\s*(?:й|ый|ой)(?![\p{L}])"""),
+            "$1"
+        )
         // «два/три/четыре ТСН» — это номер блока, а не значение.
         result = result.replace(
-            Regex("""(?<![\p{L}\p{N}])(?:два|две|второй)(?![\p{L}\p{N}])(?=\s*тсн)"""),
+            Regex("""(?<![\p{L}\p{N}])(?:два|две|второй)(?![\p{L}\p{N}])(?=\s*(?:тсн|атг))"""),
             "2"
         )
         result = result.replace(
-            Regex("""(?<![\p{L}\p{N}])(?:три|третий)(?![\p{L}\p{N}])(?=\s*тсн)"""),
+            Regex("""(?<![\p{L}\p{N}])(?:три|третий)(?![\p{L}\p{N}])(?=\s*(?:тсн|атг))"""),
             "3"
         )
         result = result.replace(
-            Regex("""(?<![\p{L}\p{N}])(?:четыре|четвертый)(?![\p{L}\p{N}])(?=\s*тсн)"""),
+            Regex("""(?<![\p{L}\p{N}])(?:четыре|четвертый)(?![\p{L}\p{N}])(?=\s*(?:тсн|атг))"""),
             "4"
         )
         // Запятая-разделитель не должна склеивать слова; десятичная запятая остаётся.

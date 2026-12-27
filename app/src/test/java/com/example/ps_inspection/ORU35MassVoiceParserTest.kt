@@ -77,4 +77,50 @@ class ORU35MassVoiceParserTest {
         assertEquals("0.6", values["tt352tsnB"])
         assertEquals("0.7", values["tt352tsnC"])
     }
+
+    @Test
+    fun bareValuesAfterEquipmentGoToAthenBthenC() {
+        val results = ORU35MassVoiceParser.parse("ТТ-35 2АТГ 0.6, 0.5, 0.5")
+
+        val values = results.associate { it.fieldName to it.value }
+        assertEquals("0.6", values["tt352tsnA"])
+        assertEquals("0.5", values["tt352tsnB"])
+        assertEquals("0.5", values["tt352tsnC"])
+    }
+
+    @Test
+    fun understandsSpokenEquipmentSynonyms() {
+        val tt = ORU35MassVoiceParser.parse("масло тэтэшка 35 2АТГ фаза а 0,6 фаза бэ 0,5")
+            .associate { it.fieldName to it.value }
+        assertEquals("0.6", tt["tt352tsnA"])
+        assertEquals("0.5", tt["tt352tsnB"])
+
+        val breaker = ORU35MassVoiceParser.parse("выключатель 2ТСН 0.6 0.5 0.5")
+            .associate { it.fieldName to it.value }
+        assertEquals("0.6", breaker["v352tsnA"])
+        assertEquals("0.5", breaker["v352tsnB"])
+        assertEquals("0.5", breaker["v352tsnC"])
+    }
+
+    @Test
+    fun understandsSpokenTsnNames() {
+        val fourth = ORU35MassVoiceParser.parse("4й транс минус пятнадцать")
+            .associate { it.fieldName to it.value }
+        assertEquals("-15.0", fourth["tsn4"])
+
+        val ownNeeds = ORU35MassVoiceParser.parse("трансформатор собственных нужд 4 минус 5")
+            .associate { it.fieldName to it.value }
+        assertEquals("-5.0", ownNeeds["tsn4"])
+
+        val transformer = ORU35MassVoiceParser.parse("трансформатор тока 2АТГ 0.6 0.5 0.5")
+            .associate { it.fieldName to it.value }
+        assertEquals("0.6", transformer["tt352tsnA"])
+    }
+
+    @Test
+    fun fillerAndRepeatedEquipmentDoNotBreakParsing() {
+        val results = ORU35MassVoiceParser.parse("ээээ, 2 ТСН, дальше — 2 ТСН, минус пятнадцать")
+        val values = results.associate { it.fieldName to it.value }
+        assertEquals("-15.0", values["tsn2"])
+    }
 }
