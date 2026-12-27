@@ -31,6 +31,7 @@ class CommentsDialogFragment : DialogFragment() {
 
     private var equipmentName: String = ""
     private var equipmentType: String = ""
+    private var readOnly: Boolean = false
     private val sharedViewModel: SharedInspectionViewModel by activityViewModels()
     private lateinit var listView: ListView
     private lateinit var adapter: ArrayAdapter<String>
@@ -38,11 +39,16 @@ class CommentsDialogFragment : DialogFragment() {
     private var currentComments = listOf<Comment>()
 
     companion object {
-        fun newInstance(equipmentName: String, equipmentType: String = "ATG"): CommentsDialogFragment {
+        fun newInstance(
+            equipmentName: String,
+            equipmentType: String = "ATG",
+            readOnly: Boolean = false
+        ): CommentsDialogFragment {
             val fragment = CommentsDialogFragment()
             val args = Bundle()
             args.putString("equipment_name", equipmentName)
             args.putString("equipment_type", equipmentType)
+            args.putBoolean("read_only", readOnly)
             fragment.arguments = args
             return fragment
         }
@@ -52,6 +58,7 @@ class CommentsDialogFragment : DialogFragment() {
         super.onCreate(savedInstanceState)
         equipmentName = arguments?.getString("equipment_name") ?: ""
         equipmentType = arguments?.getString("equipment_type") ?: "ATG"
+        readOnly = arguments?.getBoolean("read_only", false) ?: false
         setStyle(STYLE_NORMAL, R.style.Theme_DeviceDefault_Light_Dialog)
     }
 
@@ -86,6 +93,9 @@ class CommentsDialogFragment : DialogFragment() {
             setPadding(0, 16, 0, 16)
         }
         root.addView(btnAdd)
+        if (readOnly) {
+            btnAdd.visibility = View.GONE
+        }
 
         dialog?.window?.setLayout(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -94,8 +104,10 @@ class CommentsDialogFragment : DialogFragment() {
 
         loadComments()
 
-        btnAdd.setOnClickListener {
-            showAddCommentDialog()
+        if (!readOnly) {
+            btnAdd.setOnClickListener {
+                showAddCommentDialog()
+            }
         }
 
         return root
@@ -165,23 +177,30 @@ class CommentsDialogFragment : DialogFragment() {
             commentsList.addAll(formatted)
             adapter = ArrayAdapter(requireContext(), R.layout.simple_list_item_1, commentsList)
         } else {
-            val emptyList = listOf("📝 Нет комментариев\n\nНажмите + чтобы добавить")
+            val emptyList = listOf(
+                if (readOnly) "📝 Комментариев нет" else "📝 Нет комментариев\n\nНажмите + чтобы добавить"
+            )
             adapter = ArrayAdapter(requireContext(), R.layout.simple_list_item_1, emptyList)
         }
         listView.adapter = adapter
 
-        listView.setOnItemClickListener { _, _, position, _ ->
-            if (currentComments.isNotEmpty() && position < currentComments.size) {
-                showEditCommentDialog(position, currentComments[position])
+        if (readOnly) {
+            listView.setOnItemClickListener(null)
+            listView.setOnItemLongClickListener(null)
+        } else {
+            listView.setOnItemClickListener { _, _, position, _ ->
+                if (currentComments.isNotEmpty() && position < currentComments.size) {
+                    showEditCommentDialog(position, currentComments[position])
+                }
             }
-        }
 
-        listView.setOnItemLongClickListener { _, _, position, _ ->
-            if (currentComments.isNotEmpty() && position < currentComments.size) {
-                showDeleteCommentDialog(position)
-                true
-            } else {
-                false
+            listView.setOnItemLongClickListener { _, _, position, _ ->
+                if (currentComments.isNotEmpty() && position < currentComments.size) {
+                    showDeleteCommentDialog(position)
+                    true
+                } else {
+                    false
+                }
             }
         }
     }

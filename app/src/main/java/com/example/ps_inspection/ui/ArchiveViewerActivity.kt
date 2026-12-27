@@ -37,6 +37,10 @@ class ArchiveViewerActivity : AppCompatActivity() {
         }
         archive = loaded
         viewModel.loadArchivePreview(loaded)
+        // Комментарии в архиве тоже доступны для просмотра. ViewModel находится
+        // в isPreviewMode, поэтому изменения из диалогов заблокированы, а
+        // автосохранение не сработает.
+        viewModel.initCommentStorage(this)
 
         binding = ActivityArchiveViewerBinding.inflate(layoutInflater)
         setContentView(binding.root)

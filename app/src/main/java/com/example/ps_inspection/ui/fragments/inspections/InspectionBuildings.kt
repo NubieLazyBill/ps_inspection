@@ -119,7 +119,7 @@ class InspectionBuildings : Fragment() {
         button?.let {
             mediaButtons[it] = equipmentKey
             it.setOnClickListener {
-                MediaDialogFragment.newInstance("current_inspection", equipmentKey)
+                MediaDialogFragment.newInstance("current_inspection", equipmentKey, sharedViewModel.isPreviewMode)
                     .show(childFragmentManager, "media_${equipmentKey.replace(" ", "_")}")
             }
         }
@@ -129,7 +129,7 @@ class InspectionBuildings : Fragment() {
         button?.let {
             commentButtons[it] = equipmentKey
             it.setOnClickListener {
-                CommentsDialogFragment.newInstance(equipmentKey, "BUILDINGS")
+                CommentsDialogFragment.newInstance(equipmentKey, "BUILDINGS", sharedViewModel.isPreviewMode)
                     .show(parentFragmentManager, "comment_${equipmentKey.replace(" ", "_")}")
             }
         }

@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 
 class InspectionORU35 : Fragment() {
 
-    private lateinit var voiceManager: VoiceInputManager
+    private val voiceManager: VoiceInputManager by lazy { VoiceInputManager(this) }
     private lateinit var settingsManager: SettingsManager
 
     private var currentToast: Toast? = null
@@ -83,9 +83,6 @@ class InspectionORU35 : Fragment() {
 
         // Инициализируем settingsManager
         settingsManager = SettingsManager(requireContext())
-
-        // Инициализация голосового ввода
-        voiceManager = VoiceInputManager(this)
 
         viewLifecycleOwner.lifecycleScope.launch {
             sharedViewModel.oru35Data.collectLatest { data ->
@@ -161,24 +158,53 @@ class InspectionORU35 : Fragment() {
     // ==================== ГОЛОСОВОЙ ВВОД ====================
 
     private fun startMassVoiceInput() {
-        voiceManager.startVoiceRecognition { spokenText ->
-            if (spokenText.isBlank()) {
-                Toast.makeText(requireContext(), "Не удалось распознать речь", Toast.LENGTH_SHORT).show()
-                return@startVoiceRecognition
+        voiceManager.startVoiceRecognition(
+            onResult = { candidates ->
+                Log.d("VoiceInput", "Кандидаты распознавания: $candidates")
+                val best = candidates
+                    .map { transcript ->
+                        transcript to ORU35MassVoiceParser.parse(transcript)
+                            .filter(::isValidVoiceResult)
+                    }
+                    .maxByOrNull { it.second.size }
+
+                val transcript = best?.first.orEmpty()
+                val results = best?.second.orEmpty()
+                if (results.isEmpty()) {
+                    showVoiceNotRecognizedDialog(transcript, candidates)
+                    return@startVoiceRecognition
+                }
+                VoiceConfirmDialog.newInstance(results, transcript)
+                    .show(childFragmentManager, "voice_confirm")
+            },
+            onError = { message ->
+                if (message.isNotBlank()) {
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+                }
             }
+        )
+    }
 
-            Log.d("VoiceInput", "Распознано: $spokenText")
-
-            val results = ORU35MassVoiceParser.parse(spokenText)
-            if (results.isEmpty()) {
-                Toast.makeText(requireContext(), "Не удалось распознать показания для ОРУ-35", Toast.LENGTH_SHORT).show()
-                return@startVoiceRecognition
+    private fun showVoiceNotRecognizedDialog(transcript: String, candidates: List<String>) {
+        val alternatives = candidates
+            .filter { it.isNotBlank() && it != transcript }
+            .take(2)
+            .joinToString("\n") { "• $it" }
+        val message = buildString {
+            append("Система расслышала:\n«${transcript.ifBlank { "—" }}»\n\n")
+            if (alternatives.isNotBlank()) {
+                append("Другие варианты распознавания:\n$alternatives\n\n")
             }
-
-            // Показываем диалог с возможностью выбора
-            val dialog = VoiceConfirmDialog.newInstance(results)
-            dialog.show(childFragmentManager, "voice_confirm")
+            append("Не удалось разобрать показания. Назовите оборудование, фазу и значение.")
+            append("\nНапример: «ТТ-35 2ТСН фаза А ноль пять, фаза В ноль шесть, фаза С ноль семь».")
+            append(" Для ТСН: «2 ТСН минус пятнадцать».")
         }
+        AlertDialog.Builder(requireContext())
+            .setTitle("Не удалось распознать показания")
+            .setMessage(message)
+            .setPositiveButton("Повторить") { _, _ -> startMassVoiceInput() }
+            .setNegativeButton("Закрыть", null)
+            .show()
     }
 
     private fun isValidVoiceResult(result: VoiceParsedResult): Boolean {
@@ -348,7 +374,7 @@ class InspectionORU35 : Fragment() {
     }
 
     private fun showLastValueHint(currentEditText: EditText, lastValue: String, paramName: String) {
-        showCustomToast("📌 $paramName: последнее $lastValue")
+        showCustomToast("Последнее показание: $lastValue")
 
         currentEditText.setBackgroundResource(R.drawable.edittext_border_hint)
         currentEditText.postDelayed({
@@ -357,7 +383,7 @@ class InspectionORU35 : Fragment() {
     }
 
     private fun showSpinnerHint(paramName: String, lastValue: String) {
-        showCustomToast("📌 $paramName: последнее '$lastValue'")
+        showCustomToast("Последнее показание: $lastValue")
     }
 
     fun updateCommentButtonsState(comments: Map<String, List<Comment>>) {
@@ -401,35 +427,35 @@ class InspectionORU35 : Fragment() {
         val inspectionId = "current_inspection"
 
         binding.btnMediaTsn.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "ТСН").show(childFragmentManager, "media_tsn")
+            MediaDialogFragment.newInstance(inspectionId, "ТСН", sharedViewModel.isPreviewMode).show(childFragmentManager, "media_tsn")
         }
         binding.btnMediaTt352.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "ТТ-35 2ТСН").show(childFragmentManager, "media_tt352")
+            MediaDialogFragment.newInstance(inspectionId, "ТТ-35 2ТСН", sharedViewModel.isPreviewMode).show(childFragmentManager, "media_tt352")
         }
         binding.btnMediaTt353.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "ТТ-35 3ТСН").show(childFragmentManager, "media_tt353")
+            MediaDialogFragment.newInstance(inspectionId, "ТТ-35 3ТСН", sharedViewModel.isPreviewMode).show(childFragmentManager, "media_tt353")
         }
         binding.btnMediaV352.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "В-35 2ТСН").show(childFragmentManager, "media_v352")
+            MediaDialogFragment.newInstance(inspectionId, "В-35 2ТСН", sharedViewModel.isPreviewMode).show(childFragmentManager, "media_v352")
         }
         binding.btnMediaV353.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "В-35 3ТСН").show(childFragmentManager, "media_v353")
+            MediaDialogFragment.newInstance(inspectionId, "В-35 3ТСН", sharedViewModel.isPreviewMode).show(childFragmentManager, "media_v353")
         }
 
         binding.btnCommentTsn.setOnClickListener {
-            CommentsDialogFragment.newInstance("ТСН", "ORU35").show(childFragmentManager, "comment_tsn")
+            CommentsDialogFragment.newInstance("ТСН", "ORU35", sharedViewModel.isPreviewMode).show(childFragmentManager, "comment_tsn")
         }
         binding.btnCommentTt352.setOnClickListener {
-            CommentsDialogFragment.newInstance("ТТ-35 2ТСН", "ORU35").show(childFragmentManager, "comment_tt352")
+            CommentsDialogFragment.newInstance("ТТ-35 2ТСН", "ORU35", sharedViewModel.isPreviewMode).show(childFragmentManager, "comment_tt352")
         }
         binding.btnCommentTt353.setOnClickListener {
-            CommentsDialogFragment.newInstance("ТТ-35 3ТСН", "ORU35").show(childFragmentManager, "comment_tt353")
+            CommentsDialogFragment.newInstance("ТТ-35 3ТСН", "ORU35", sharedViewModel.isPreviewMode).show(childFragmentManager, "comment_tt353")
         }
         binding.btnCommentV352.setOnClickListener {
-            CommentsDialogFragment.newInstance("В-35 2ТСН", "ORU35").show(childFragmentManager, "comment_v352")
+            CommentsDialogFragment.newInstance("В-35 2ТСН", "ORU35", sharedViewModel.isPreviewMode).show(childFragmentManager, "comment_v352")
         }
         binding.btnCommentV353.setOnClickListener {
-            CommentsDialogFragment.newInstance("В-35 3ТСН", "ORU35").show(childFragmentManager, "comment_v353")
+            CommentsDialogFragment.newInstance("В-35 3ТСН", "ORU35", sharedViewModel.isPreviewMode).show(childFragmentManager, "comment_v353")
         }
     }
 

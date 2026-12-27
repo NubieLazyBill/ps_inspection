@@ -1313,8 +1313,8 @@ class ArchiveFragment : Fragment() {
                 pipelineOru35 = row["Трубопроводы ОРУ-35"] ?: "",
                 reserveAtgSealDrain = row["Резервная фаза АТГ пломбы слив"] ?: "",
                 reserveAtgSealOpen = row["Резервная фаза АТГ пломбы открыто"] ?: "",
-                reserveR500SealDrain = row["Резервная фаза Р-500 2С пломбы слив"] ?: "",
-                reserveR500SealOpen = row["Резервная фаза Р-500 2С пломбы открыто"] ?: ""
+                reserveR500SealDrain = row["Резервная фаза Р-500 пломбы слив"] ?: "",
+                reserveR500SealOpen = row["Резервная фаза Р-500 пломбы открыто"] ?: ""
             )
 
             InspectionArchiveData(

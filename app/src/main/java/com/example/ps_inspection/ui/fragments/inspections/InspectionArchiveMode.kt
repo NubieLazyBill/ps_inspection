@@ -29,6 +29,10 @@ private fun disableInteractiveViews(view: View) {
         view.isFocusable = false
         view.isClickable = false
         view.isLongClickable = false
+    } else if (view is ImageButton && isMediaOrCommentButton(view)) {
+        // Фото и комментарии в архиве можно смотреть: диалоги получают флаг
+        // readOnly и не показывают кнопок добавления/редактирования/удаления.
+        view.isEnabled = true
     } else if (view is EditText || view is Spinner || view is Button || view is ImageButton) {
         view.isEnabled = false
         view.isFocusable = false
@@ -39,5 +43,15 @@ private fun disableInteractiveViews(view: View) {
         for (index in 0 until view.childCount) {
             disableInteractiveViews(view.getChildAt(index))
         }
+    }
+}
+
+private fun isMediaOrCommentButton(view: ImageButton): Boolean {
+    if (view.id == View.NO_ID) return false
+    return try {
+        val name = view.resources.getResourceEntryName(view.id)
+        name.startsWith("btnMedia") || name.startsWith("btnComment")
+    } catch (_: Exception) {
+        false
     }
 }

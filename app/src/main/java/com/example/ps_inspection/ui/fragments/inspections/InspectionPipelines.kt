@@ -154,19 +154,19 @@ class InspectionPipelines : Fragment() {
         addMediaButton(binding.btnMediaPipelineOru220, "Трубопроводы ОРУ-220")
         addMediaButton(binding.btnMediaPipelineOru35, "Трубопроводы ОРУ-35")
         addMediaButton(binding.btnMediaReserveAtg, "Резервная фаза АТГ")
-        addMediaButton(binding.btnMediaReserveR500, "Резервная фаза Р-500 2С")
+        addMediaButton(binding.btnMediaReserveR500, "Резервная фаза Р-500")
 
         addCommentButton(binding.btnCommentPipelineOru500, "Трубопроводы ОРУ-500")
         addCommentButton(binding.btnCommentPipelineOru220, "Трубопроводы ОРУ-220")
         addCommentButton(binding.btnCommentPipelineOru35, "Трубопроводы ОРУ-35")
         addCommentButton(binding.btnCommentReserveAtg, "Резервная фаза АТГ")
-        addCommentButton(binding.btnCommentReserveR500, "Резервная фаза Р-500 2С")
+        addCommentButton(binding.btnCommentReserveR500, "Резервная фаза Р-500")
     }
 
     private fun addMediaButton(button: ImageButton, equipmentKey: String) {
         mediaButtons[button] = equipmentKey
         button.setOnClickListener {
-            MediaDialogFragment.newInstance("current_inspection", equipmentKey)
+            MediaDialogFragment.newInstance("current_inspection", equipmentKey, sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_${equipmentKey.replace(" ", "_")}")
         }
     }
@@ -174,7 +174,7 @@ class InspectionPipelines : Fragment() {
     private fun addCommentButton(button: ImageButton, equipmentKey: String) {
         commentButtons[button] = equipmentKey
         button.setOnClickListener {
-            CommentsDialogFragment.newInstance(equipmentKey, "BUILDINGS")
+            CommentsDialogFragment.newInstance(equipmentKey, "BUILDINGS", sharedViewModel.isPreviewMode)
                 .show(parentFragmentManager, "comment_${equipmentKey.replace(" ", "_")}")
         }
     }
@@ -216,8 +216,8 @@ class InspectionPipelines : Fragment() {
             "Трубопроводы ОРУ-35" to previous.pipelineOru35,
             "Резервная фаза АТГ пломбы слив" to previous.reserveAtgSealDrain,
             "Резервная фаза АТГ пломбы открыто" to previous.reserveAtgSealOpen,
-            "Резервная фаза Р-500 2С пломбы слив" to previous.reserveR500SealDrain,
-            "Резервная фаза Р-500 2С пломбы открыто" to previous.reserveR500SealOpen
+            "Резервная фаза Р-500 пломбы слив" to previous.reserveR500SealDrain,
+            "Резервная фаза Р-500 пломбы открыто" to previous.reserveR500SealOpen
         )
         val hintViews: Map<String, View> = mapOf(
             "Трубопроводы ОРУ-500" to binding.btnPipelineOru500,
@@ -225,8 +225,8 @@ class InspectionPipelines : Fragment() {
             "Трубопроводы ОРУ-35" to binding.btnPipelineOru35,
             "Резервная фаза АТГ пломбы слив" to binding.btnReserveAtgSealDrain,
             "Резервная фаза АТГ пломбы открыто" to binding.btnReserveAtgSealOpen,
-            "Резервная фаза Р-500 2С пломбы слив" to binding.btnReserveR500SealDrain,
-            "Резервная фаза Р-500 2С пломбы открыто" to binding.btnReserveR500SealOpen
+            "Резервная фаза Р-500 пломбы слив" to binding.btnReserveR500SealDrain,
+            "Резервная фаза Р-500 пломбы открыто" to binding.btnReserveR500SealOpen
         )
         viewLifecycleOwner.lifecycleScope.launch {
             sharedViewModel.lastValuesFromSheets.collect { sheetValues ->

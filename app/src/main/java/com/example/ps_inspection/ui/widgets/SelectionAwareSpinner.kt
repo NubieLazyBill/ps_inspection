@@ -2,13 +2,17 @@ package com.example.ps_inspection.ui.widgets
 
 import android.content.Context
 import android.util.AttributeSet
-import androidx.appcompat.app.AlertDialog
+import android.widget.ArrayAdapter
+import android.widget.ListView
 import androidx.appcompat.widget.AppCompatSpinner
+import androidx.appcompat.widget.ListPopupWindow
+import kotlin.math.min
 
 /**
- * Spinner, который открывает список выбора сразу на текущем показании.
- * Штатный выпадающий список на длинных массивах (0.0…1.0) часто открывается
- * сверху, и выбранное значение приходится искать прокруткой.
+ * Spinner с компактным выпадающим списком, привязанным к самой строке ввода.
+ * Список открывается сразу на текущем показании: штатный dropdown на длинных
+ * массивах (0.0…1.0) часто показывает верх списка, и выбранное значение
+ * приходится искать прокруткой.
  */
 class SelectionAwareSpinner @JvmOverloads constructor(
     context: Context,
@@ -18,6 +22,8 @@ class SelectionAwareSpinner @JvmOverloads constructor(
 
     /** В архивном просмотре spinner остаётся enabled (чтобы не обрезать текст), но не открывает выбор. */
     var isSelectionReadOnly: Boolean = false
+
+    private var activePopup: ListPopupWindow? = null
 
     override fun performClick(): Boolean {
         if (!isEnabled || isSelectionReadOnly) return false
@@ -30,25 +36,47 @@ class SelectionAwareSpinner @JvmOverloads constructor(
         }
         val current = selectedItemPosition.coerceIn(0, count - 1)
 
-        val dialog = AlertDialog.Builder(context)
-            .setSingleChoiceItems(items, current) { dialog, which ->
-                setSelection(which)
-                dialog.dismiss()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .create()
+        activePopup?.dismiss()
+        val popup = ListPopupWindow(context)
+        activePopup = popup
+        popup.anchorView = this
+        popup.isModal = true
+        popup.width = width.coerceAtLeast(dp(130))
+        // Компактный список (~5–6 строк), а не почти во весь экран.
+        val rowHeight = height.takeIf { it > 0 } ?: dp(48)
+        popup.height = min(rowHeight * count, dp(300))
+        popup.setAdapter(
+            ArrayAdapter(
+                context,
+                android.R.layout.simple_list_item_single_choice,
+                items
+            )
+        )
+        popup.setOnItemClickListener { _, _, position, _ ->
+            setSelection(position)
+            popup.dismiss()
+        }
+        popup.setOnDismissListener {
+            if (activePopup === popup) activePopup = null
+        }
+        popup.show()
 
-        dialog.setOnShowListener {
-            val list = dialog.listView ?: return@setOnShowListener
-            val showCurrent = {
+        // ListPopupWindow после show() иногда оставляет список наверху даже при
+        // setSelection(). Явно ставим выбранную строку первой видимой.
+        popup.listView?.let { list ->
+            list.choiceMode = ListView.CHOICE_MODE_SINGLE
+            list.setItemChecked(current, true)
+            val scrollToCurrent = {
                 if (current in 0 until list.count) {
                     list.setSelectionFromTop(current, 0)
                 }
             }
-            showCurrent()
-            list.post(showCurrent)
+            scrollToCurrent()
+            list.post(scrollToCurrent)
         }
-        dialog.show()
         return true
     }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density + 0.5f).toInt()
 }

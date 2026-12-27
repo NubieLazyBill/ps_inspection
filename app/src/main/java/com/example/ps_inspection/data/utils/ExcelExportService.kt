@@ -1478,8 +1478,8 @@ class ExcelExportService(private val context: Context) {
                 "Трубопроводы ОРУ-35" to buildingsData.pipelineOru35,
                 "Резервная фаза АТГ пломбы слив" to buildingsData.reserveAtgSealDrain,
                 "Резервная фаза АТГ пломбы открыто" to buildingsData.reserveAtgSealOpen,
-                "Резервная фаза Р-500 2С пломбы слив" to buildingsData.reserveR500SealDrain,
-                "Резервная фаза Р-500 2С пломбы открыто" to buildingsData.reserveR500SealOpen
+                "Резервная фаза Р-500 пломбы слив" to buildingsData.reserveR500SealDrain,
+                "Резервная фаза Р-500 пломбы открыто" to buildingsData.reserveR500SealOpen
             )
 
             CoroutineScope(Dispatchers.IO).launch {

@@ -174,189 +174,189 @@ class InspectionORU220 : Fragment() {
 
         // Фото для всех 23 секций
         binding.btnMediaMirnaya.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "Мирная")
+            MediaDialogFragment.newInstance(inspectionId, "Мирная", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_mirnaya")
         }
         binding.btnMediaMirnayaTT.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "Мирная ТТ")
+            MediaDialogFragment.newInstance(inspectionId, "Мирная ТТ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_mirnaya_tt")
         }
         binding.btnMediaTopaz.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "Топаз")
+            MediaDialogFragment.newInstance(inspectionId, "Топаз", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_topaz")
         }
         binding.btnMediaTopazTT.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "Топаз ТТ")
+            MediaDialogFragment.newInstance(inspectionId, "Топаз ТТ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_topaz_tt")
         }
         binding.btnMediaOv.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "ОВ")
+            MediaDialogFragment.newInstance(inspectionId, "ОВ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_ov")
         }
         binding.btnMediaOvTT.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "ОВ ТТ")
+            MediaDialogFragment.newInstance(inspectionId, "ОВ ТТ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_ov_tt")
         }
         binding.btnMediaOssh.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "ТН-220 ОСШ")
+            MediaDialogFragment.newInstance(inspectionId, "ТН-220 ОСШ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_ossh")
         }
         binding.btnMediaV2atg.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "2АТГ")
+            MediaDialogFragment.newInstance(inspectionId, "2АТГ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_v2atg")
         }
         binding.btnMediaV2atgTT.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "2АТГ ТТ")
+            MediaDialogFragment.newInstance(inspectionId, "2АТГ ТТ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_v2atg_tt")
         }
         binding.btnMediaShsv.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "ШСВ")
+            MediaDialogFragment.newInstance(inspectionId, "ШСВ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_shsv")
         }
         binding.btnMediaShsvTT.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "ШСВ ТТ")
+            MediaDialogFragment.newInstance(inspectionId, "ШСВ ТТ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_shsv_tt")
         }
         binding.btnMediaV3atg.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "3АТГ")
+            MediaDialogFragment.newInstance(inspectionId, "3АТГ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_v3atg")
         }
         binding.btnMediaV3atgTT.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "3АТГ ТТ")
+            MediaDialogFragment.newInstance(inspectionId, "3АТГ ТТ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_v3atg_tt")
         }
         binding.btnMediaOrbita.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "Орбита")
+            MediaDialogFragment.newInstance(inspectionId, "Орбита", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_orbita")
         }
         binding.btnMediaOrbitaTT.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "Орбита ТТ")
+            MediaDialogFragment.newInstance(inspectionId, "Орбита ТТ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_orbita_tt")
         }
         binding.btnMediaFakel.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "Факел")
+            MediaDialogFragment.newInstance(inspectionId, "Факел", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_fakel")
         }
         binding.btnMediaFakelTT.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "Факел ТТ")
+            MediaDialogFragment.newInstance(inspectionId, "Факел ТТ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_fakel_tt")
         }
         binding.btnMediaCometa1.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "Комета-1")
+            MediaDialogFragment.newInstance(inspectionId, "Комета-1", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_cometa1")
         }
         binding.btnMediaCometa1TT.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "Комета-1 ТТ")
+            MediaDialogFragment.newInstance(inspectionId, "Комета-1 ТТ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_cometa1_tt")
         }
         binding.btnMediaCometa2.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "Комета-2")
+            MediaDialogFragment.newInstance(inspectionId, "Комета-2", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_cometa2")
         }
         binding.btnMediaCometa2TT.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "Комета-2 ТТ")
+            MediaDialogFragment.newInstance(inspectionId, "Комета-2 ТТ", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_cometa2_tt")
         }
         binding.btnMediaTn1.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "1ТН-220")
+            MediaDialogFragment.newInstance(inspectionId, "1ТН-220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_tn1")
         }
         binding.btnMediaTn2.setOnClickListener {
-            MediaDialogFragment.newInstance(inspectionId, "2ТН-220")
+            MediaDialogFragment.newInstance(inspectionId, "2ТН-220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "media_tn2")
         }
 
         // Комментарии для всех 23 секций
         binding.btnCommentMirnaya.setOnClickListener {
-            CommentsDialogFragment.newInstance("Мирная", "ORU220")
+            CommentsDialogFragment.newInstance("Мирная", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_mirnaya")
         }
         binding.btnCommentMirnayaTT.setOnClickListener {
-            CommentsDialogFragment.newInstance("Мирная ТТ", "ORU220")
+            CommentsDialogFragment.newInstance("Мирная ТТ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_mirnaya_tt")
         }
         binding.btnCommentTopaz.setOnClickListener {
-            CommentsDialogFragment.newInstance("Топаз", "ORU220")
+            CommentsDialogFragment.newInstance("Топаз", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_topaz")
         }
         binding.btnCommentTopazTT.setOnClickListener {
-            CommentsDialogFragment.newInstance("Топаз ТТ", "ORU220")
+            CommentsDialogFragment.newInstance("Топаз ТТ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_topaz_tt")
         }
         binding.btnCommentOv.setOnClickListener {
-            CommentsDialogFragment.newInstance("ОВ", "ORU220")
+            CommentsDialogFragment.newInstance("ОВ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_ov")
         }
         binding.btnCommentOvTT.setOnClickListener {
-            CommentsDialogFragment.newInstance("ОВ ТТ", "ORU220")
+            CommentsDialogFragment.newInstance("ОВ ТТ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_ov_tt")
         }
         binding.btnCommentOssh.setOnClickListener {
-            CommentsDialogFragment.newInstance("ТН-220 ОСШ", "ORU220")
+            CommentsDialogFragment.newInstance("ТН-220 ОСШ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_ossh")
         }
         binding.btnCommentV2atg.setOnClickListener {
-            CommentsDialogFragment.newInstance("2АТГ", "ORU220")
+            CommentsDialogFragment.newInstance("2АТГ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_v2atg")
         }
         binding.btnCommentV2atgTT.setOnClickListener {
-            CommentsDialogFragment.newInstance("2АТГ ТТ", "ORU220")
+            CommentsDialogFragment.newInstance("2АТГ ТТ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_v2atg_tt")
         }
         binding.btnCommentShsv.setOnClickListener {
-            CommentsDialogFragment.newInstance("ШСВ", "ORU220")
+            CommentsDialogFragment.newInstance("ШСВ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_shsv")
         }
         binding.btnCommentShsvTT.setOnClickListener {
-            CommentsDialogFragment.newInstance("ШСВ ТТ", "ORU220")
+            CommentsDialogFragment.newInstance("ШСВ ТТ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_shsv_tt")
         }
         binding.btnCommentV3atg.setOnClickListener {
-            CommentsDialogFragment.newInstance("3АТГ", "ORU220")
+            CommentsDialogFragment.newInstance("3АТГ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_v3atg")
         }
         binding.btnCommentV3atgTT.setOnClickListener {
-            CommentsDialogFragment.newInstance("3АТГ ТТ", "ORU220")
+            CommentsDialogFragment.newInstance("3АТГ ТТ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_v3atg_tt")
         }
         binding.btnCommentOrbita.setOnClickListener {
-            CommentsDialogFragment.newInstance("Орбита", "ORU220")
+            CommentsDialogFragment.newInstance("Орбита", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_orbita")
         }
         binding.btnCommentOrbitaTT.setOnClickListener {
-            CommentsDialogFragment.newInstance("Орбита ТТ", "ORU220")
+            CommentsDialogFragment.newInstance("Орбита ТТ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_orbita_tt")
         }
         binding.btnCommentFakel.setOnClickListener {
-            CommentsDialogFragment.newInstance("Факел", "ORU220")
+            CommentsDialogFragment.newInstance("Факел", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_fakel")
         }
         binding.btnCommentFakelTT.setOnClickListener {
-            CommentsDialogFragment.newInstance("Факел ТТ", "ORU220")
+            CommentsDialogFragment.newInstance("Факел ТТ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_fakel_tt")
         }
         binding.btnCommentCometa1.setOnClickListener {
-            CommentsDialogFragment.newInstance("Комета-1", "ORU220")
+            CommentsDialogFragment.newInstance("Комета-1", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_cometa1")
         }
         binding.btnCommentCometa1TT.setOnClickListener {
-            CommentsDialogFragment.newInstance("Комета-1 ТТ", "ORU220")
+            CommentsDialogFragment.newInstance("Комета-1 ТТ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_cometa1_tt")
         }
         binding.btnCommentCometa2.setOnClickListener {
-            CommentsDialogFragment.newInstance("Комета-2", "ORU220")
+            CommentsDialogFragment.newInstance("Комета-2", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_cometa2")
         }
         binding.btnCommentCometa2TT.setOnClickListener {
-            CommentsDialogFragment.newInstance("Комета-2 ТТ", "ORU220")
+            CommentsDialogFragment.newInstance("Комета-2 ТТ", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_cometa2_tt")
         }
         binding.btnCommentTn1.setOnClickListener {
-            CommentsDialogFragment.newInstance("1ТН-220", "ORU220")
+            CommentsDialogFragment.newInstance("1ТН-220", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_tn1")
         }
         binding.btnCommentTn2.setOnClickListener {
-            CommentsDialogFragment.newInstance("2ТН-220", "ORU220")
+            CommentsDialogFragment.newInstance("2ТН-220", "ORU220", sharedViewModel.isPreviewMode)
                 .show(childFragmentManager, "comment_tn2")
         }
     }

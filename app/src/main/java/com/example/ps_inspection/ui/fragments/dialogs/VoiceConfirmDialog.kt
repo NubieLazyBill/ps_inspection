@@ -13,17 +13,20 @@ import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ps_inspection.R
+import com.example.ps_inspection.data.utils.ORU35MassVoiceParser
 import com.example.ps_inspection.data.utils.VoiceParsedResult
 
 class VoiceConfirmDialog : DialogFragment() {
 
     private var results: List<VoiceParsedResult> = emptyList()
+    private var transcript: String = ""
     private var adapter: VoiceConfirmAdapter? = null
     private var restoredSelection: BooleanArray? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         results = arguments?.getParcelableArrayList("results") ?: emptyList()
+        transcript = arguments?.getString("transcript").orEmpty()
         restoredSelection = savedInstanceState?.getBooleanArray(KEY_SELECTION)
     }
 
@@ -32,6 +35,9 @@ class VoiceConfirmDialog : DialogFragment() {
         val recyclerView = view.findViewById<RecyclerView>(R.id.recyclerView)
         val btnConfirm = view.findViewById<TextView>(R.id.btnConfirm)
         val btnCancel = view.findViewById<TextView>(R.id.btnCancel)
+        view.findViewById<TextView>(R.id.tvRecognizedTranscript).text =
+            if (transcript.isBlank()) "Распознано: —"
+            else "Распознано: «$transcript»"
 
         val adapter = VoiceConfirmAdapter(results, restoredSelection)
         this.adapter = adapter
@@ -75,10 +81,14 @@ class VoiceConfirmDialog : DialogFragment() {
         const val KEY_SELECTED = "selected_voice_results"
         private const val KEY_SELECTION = "voice_selection_state"
 
-        fun newInstance(results: List<VoiceParsedResult>): VoiceConfirmDialog {
+        fun newInstance(
+            results: List<VoiceParsedResult>,
+            transcript: String = ""
+        ): VoiceConfirmDialog {
             val fragment = VoiceConfirmDialog()
             val args = Bundle()
             args.putParcelableArrayList("results", ArrayList(results))
+            args.putString("transcript", transcript)
             fragment.arguments = args
             return fragment
         }
@@ -127,7 +137,7 @@ class VoiceConfirmAdapter(private val items: List<VoiceParsedResult>) :
         private val textField: TextView = itemView.findViewById(R.id.textField)
 
         fun bind(item: VoiceParsedResult, isChecked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-            val prettyName = formatFieldName(item.fieldName)
+            val prettyName = ORU35MassVoiceParser.prettyName(item.fieldName)
             textField.text = "$prettyName → ${item.value}"
             checkBox.isChecked = isChecked
             checkBox.setOnCheckedChangeListener { _, checked ->
@@ -135,25 +145,5 @@ class VoiceConfirmAdapter(private val items: List<VoiceParsedResult>) :
             }
         }
 
-        private fun formatFieldName(fieldName: String): String {
-            return when (fieldName) {
-                "tsn2" -> "2ТСН"
-                "tsn3" -> "3ТСН"
-                "tsn4" -> "4ТСН"
-                "tt352tsnA" -> "ТТ-35 2ТСН А"
-                "tt352tsnB" -> "ТТ-35 2ТСН В"
-                "tt352tsnC" -> "ТТ-35 2ТСН С"
-                "tt353tsnA" -> "ТТ-35 3ТСН А"
-                "tt353tsnB" -> "ТТ-35 3ТСН В"
-                "tt353tsnC" -> "ТТ-35 3ТСН С"
-                "v352tsnA" -> "В-35 2ТСН А"
-                "v352tsnB" -> "В-35 2ТСН В"
-                "v352tsnC" -> "В-35 2ТСН С"
-                "v353tsnA" -> "В-35 3ТСН А"
-                "v353tsnB" -> "В-35 3ТСН В"
-                "v353tsnC" -> "В-35 3ТСН С"
-                else -> fieldName
-            }
-        }
     }
 }

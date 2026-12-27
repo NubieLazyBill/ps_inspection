@@ -40,15 +40,15 @@ object InspectionHints {
 
             when (view) {
                 is EditText -> attachTouchHint(view) {
-                    show(context, "📌 ${target.label}: последнее $messageValue")
+                    show(context, "Последнее показание: $messageValue")
                 }
 
                 is Spinner -> attachTouchHint(view) {
-                    show(context, "📌 ${target.label}: последнее '$messageValue'")
+                    show(context, "Последнее показание: $messageValue")
                 }
 
                 is ImageButton -> attachTouchHint(view) {
-                    show(context, "📌 ${target.label}: последнее $messageValue")
+                    show(context, "Последнее показание: $messageValue")
                 }
             }
         }

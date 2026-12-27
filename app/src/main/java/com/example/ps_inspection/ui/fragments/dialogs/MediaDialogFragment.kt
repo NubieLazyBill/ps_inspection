@@ -37,6 +37,7 @@ import com.example.ps_inspection.R
 class MediaDialogFragment : DialogFragment() {
     private var inspectionId: String = ""
     private var equipmentName: String = ""
+    private var readOnly: Boolean = false
     private lateinit var mediaManager: InspectionMediaManager
     private lateinit var gridLayout: GridLayout
     private var currentPhotos = listOf<Photo>()
@@ -62,10 +63,15 @@ class MediaDialogFragment : DialogFragment() {
     companion object {
         private const val KEY_CURRENT_PHOTO_URI = "KEY_CURRENT_PHOTO_URI"
 
-        fun newInstance(inspectionId: String, equipment: String) = MediaDialogFragment().apply {
+        fun newInstance(
+            inspectionId: String,
+            equipment: String,
+            readOnly: Boolean = false
+        ) = MediaDialogFragment().apply {
             arguments = Bundle().apply {
                 putString("INSPECTION_ID", inspectionId)
                 putString("EQUIPMENT", equipment)
+                putBoolean("READ_ONLY", readOnly)
             }
         }
     }
@@ -74,6 +80,7 @@ class MediaDialogFragment : DialogFragment() {
         super.onCreate(savedInstanceState)
         inspectionId = arguments?.getString("INSPECTION_ID") ?: return
         equipmentName = arguments?.getString("EQUIPMENT") ?: return
+        readOnly = arguments?.getBoolean("READ_ONLY", false) ?: false
         mediaManager = InspectionMediaManager(requireContext())
         currentPhotoUri = savedInstanceState?.getString(KEY_CURRENT_PHOTO_URI)?.let(Uri::parse)
         setStyle(STYLE_NORMAL, android.R.style.Theme_DeviceDefault_Light_Dialog)
@@ -121,6 +128,9 @@ class MediaDialogFragment : DialogFragment() {
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ))
+        if (readOnly) {
+            btnAdd.visibility = View.GONE
+        }
 
         dialog?.window?.setLayout(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -128,7 +138,9 @@ class MediaDialogFragment : DialogFragment() {
         )
 
         loadPhotosToGrid()
-        btnAdd.setOnClickListener { showAddPhotoOptions() }
+        if (!readOnly) {
+            btnAdd.setOnClickListener { showAddPhotoOptions() }
+        }
 
         return root
     }
@@ -256,15 +268,17 @@ class MediaDialogFragment : DialogFragment() {
                 showFullscreenPhoto(fullPath, position)
             }
 
-            // 🔧 Долгое нажатие → удалить фото
-            container.setOnLongClickListener {
-                showPhotoActionDialog(photo) { action ->
-                    when (action) {
-                        "share" -> sharePhoto(fullPath)
-                        "delete" -> deletePhoto(photo)
+            // Долгое нажатие (поделиться/удалить) доступно только в обычном осмотре.
+            if (!readOnly) {
+                container.setOnLongClickListener {
+                    showPhotoActionDialog(photo) { action ->
+                        when (action) {
+                            "share" -> sharePhoto(fullPath)
+                            "delete" -> deletePhoto(photo)
+                        }
                     }
+                    true
                 }
-                true
             }
 
             gridLayout.addView(container)

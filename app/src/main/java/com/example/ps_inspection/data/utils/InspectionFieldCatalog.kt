@@ -377,8 +377,8 @@ object InspectionFieldCatalog {
             ArchiveFieldRow("Трубопроводы ОРУ-35", buildings.pipelineOru35),
             ArchiveFieldRow("Резервная фаза АТГ — пломбы на вентильных задвижках слива масла", buildings.reserveAtgSealDrain),
             ArchiveFieldRow("Резервная фаза АТГ — пломбы на задвижках в открытом положении", buildings.reserveAtgSealOpen),
-            ArchiveFieldRow("Резервная фаза Р-500 2С — пломбы на вентильных задвижках слива масла", buildings.reserveR500SealDrain),
-            ArchiveFieldRow("Резервная фаза Р-500 2С — пломбы на задвижках в открытом положении", buildings.reserveR500SealOpen)
+            ArchiveFieldRow("Резервная фаза Р-500 — пломбы на вентильных задвижках слива масла", buildings.reserveR500SealDrain),
+            ArchiveFieldRow("Резервная фаза Р-500 — пломбы на задвижках в открытом положении", buildings.reserveR500SealOpen)
         ))
     )
 }
