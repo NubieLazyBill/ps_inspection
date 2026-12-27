@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.ps_inspection"
         minSdk = 26
         targetSdk = 36
-        versionCode = 28
-        versionName = "2.6.9"
+        versionCode = 29
+        versionName = "2.7.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
