@@ -84,6 +84,10 @@ class InspectionORU35 : Fragment() {
         // Инициализируем settingsManager
         settingsManager = SettingsManager(requireContext())
 
+        // Activity Result API нужно регистрировать до STARTED; поэтому создаём
+        // менеджер заранее, а не лениво при первом нажатии на микрофон.
+        voiceManager
+
         viewLifecycleOwner.lifecycleScope.launch {
             sharedViewModel.oru35Data.collectLatest { data ->
                 updateUIFromData(data)
