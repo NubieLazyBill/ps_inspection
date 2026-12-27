@@ -314,14 +314,16 @@ class InspectionORU35 : Fragment() {
         setupSpinnerHint(binding.v353TsnCInput, lastData.v353tsnC, "В-35 3ТСН ф.С")
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun setupEditTextHint(editText: EditText, lastValue: String, paramName: String) {
         if (!settingsManager.areHintsEnabled()) return
 
         if (lastValue.isNotBlank() && lastValue != "○" && lastValue != "-" && lastValue != "null") {
-            editText.setOnFocusChangeListener { _, hasFocus ->
-                if (hasFocus && editText.text.toString().isEmpty()) {
+            editText.setOnTouchListener { _, event ->
+                if (event.action == android.view.MotionEvent.ACTION_UP) {
                     showLastValueHint(editText, lastValue, paramName)
                 }
+                false
             }
         }
     }
@@ -333,9 +335,7 @@ class InspectionORU35 : Fragment() {
         if (lastValue.isNotBlank() && lastValue != "○" && lastValue != "-" && lastValue != "null") {
             spinner.setOnTouchListener { _, event ->
                 if (event.action == android.view.MotionEvent.ACTION_UP) {
-                    if (spinner.selectedItemPosition == 0) {
-                        showSpinnerHint(paramName, lastValue)
-                    }
+                    showSpinnerHint(paramName, lastValue)
                 }
                 false
             }

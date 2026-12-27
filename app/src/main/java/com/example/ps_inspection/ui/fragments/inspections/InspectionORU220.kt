@@ -70,13 +70,29 @@ class InspectionORU220 : Fragment() {
         binding.btnFillAllTn1.setOnClickListener {
             fillAllTn220(binding.tn1UpperA, binding.tn1UpperB, binding.tn1UpperC,
                 binding.tn1LowerA, binding.tn1LowerB, binding.tn1LowerC,
-                "1ТН-220")
+                "1ТН-220") { value ->
+                sharedViewModel.updateORU220Data {
+                    tn1UpperB = value
+                    tn1UpperC = value
+                    tn1LowerA = value
+                    tn1LowerB = value
+                    tn1LowerC = value
+                }
+            }
         }
 
         binding.btnFillAllTn2.setOnClickListener {
             fillAllTn220(binding.tn2UpperA, binding.tn2UpperB, binding.tn2UpperC,
                 binding.tn2LowerA, binding.tn2LowerB, binding.tn2LowerC,
-                "2ТН-220")
+                "2ТН-220") { value ->
+                sharedViewModel.updateORU220Data {
+                    tn2UpperB = value
+                    tn2UpperC = value
+                    tn2LowerA = value
+                    tn2LowerB = value
+                    tn2LowerC = value
+                }
+            }
         }
     }
 
@@ -910,7 +926,8 @@ class InspectionORU220 : Fragment() {
     private fun fillAllTn220(
         upperA: Spinner, upperB: Spinner, upperC: Spinner,
         lowerA: Spinner, lowerB: Spinner, lowerC: Spinner,
-        title: String
+        title: String,
+        onUpdate: (String) -> Unit
     ) {
         val value = upperA.selectedItem?.toString() ?: return
         if (value.isEmpty() || value == "Выберите") {
@@ -918,11 +935,17 @@ class InspectionORU220 : Fragment() {
             return
         }
 
+        // Раньше значения менялись только визуально, а модель обновлялась
+        // побочными callback'ами Spinner — часть полей могла не сохраниться.
+        // Теперь обновляем все шесть полей модели явно и одним присваиванием.
+        isUpdatingUIFromViewModel = true
         setSpinnerSilently(upperB, value)
         setSpinnerSilently(upperC, value)
         setSpinnerSilently(lowerA, value)
         setSpinnerSilently(lowerB, value)
         setSpinnerSilently(lowerC, value)
+        isUpdatingUIFromViewModel = false
+        onUpdate(value)
 
         Toast.makeText(requireContext(), "Все каскады $title заполнены", Toast.LENGTH_SHORT).show()
     }

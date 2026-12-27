@@ -27,6 +27,7 @@ class GoogleSheetsService(private val context: Context) {
         private const val CREDENTIALS_FILE = "service_account.json"
         private const val CONNECT_TIMEOUT_MS = 30000
         private const val READ_TIMEOUT_MS = 30000
+        private val EMPTY_HINT_VALUES = setOf("-", "○", "Выберите", "- - - -")
     }
 
     private fun getSheetsService(): Sheets {
@@ -414,31 +415,38 @@ class GoogleSheetsService(private val context: Context) {
                 if (allData.isNullOrEmpty()) return@withContext emptyMap()
 
                 // Сравниваем настоящие даты, а не строки: иначе «31.12.2025»
-                // считалось бы позже «01.01.2026». При равном времени берём
-                // строку, которая расположена ниже в листе (более поздняя).
+                // считалось бы позже «01.01.2026». Для каждого показателя ищем
+                // последнее непустое значение: в последнем осмотре поле могло
+                // быть не заполнено, но подсказка всё равно должна работать.
                 val dateFormat = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
                     .apply { isLenient = false }
-                var lastInspection: Map<String, String>? = null
-                var lastTimestamp = Long.MIN_VALUE
-                for (row in allData) {
+                data class DatedRow(val timestamp: Long, val index: Int, val row: Map<String, String>)
+                val datedRows = allData.mapIndexedNotNull { index, row ->
                     val timestamp = try {
                         dateFormat.parse("${row["Дата"] ?: ""} ${row["Время"] ?: ""}")?.time
                     } catch (_: Exception) {
                         null
-                    } ?: continue
-                    if (timestamp >= lastTimestamp) {
-                        lastTimestamp = timestamp
-                        lastInspection = row
-                    }
+                    } ?: return@mapIndexedNotNull null
+                    DatedRow(timestamp, index, row)
                 }
-                val latest = lastInspection ?: return@withContext emptyMap()
+                if (datedRows.isEmpty()) return@withContext emptyMap()
+                val newestFirst = datedRows.sortedWith(
+                    compareByDescending<DatedRow> { it.timestamp }.thenByDescending { it.index }
+                )
 
                 val result = mutableMapOf<String, String>()
-                for (key in parameterKeys) {
-                    val value = latest[key]?.trim()
-                    if (!value.isNullOrBlank() && value != "-" && value != "○") {
-                        result[key] = value
+                val remaining = parameterKeys.distinct().toMutableSet()
+                for (dated in newestFirst) {
+                    val iterator = remaining.iterator()
+                    while (iterator.hasNext()) {
+                        val key = iterator.next()
+                        val value = dated.row[key]?.trim()
+                        if (!value.isNullOrBlank() && value !in EMPTY_HINT_VALUES) {
+                            result[key] = value
+                            iterator.remove()
+                        }
                     }
+                    if (remaining.isEmpty()) break
                 }
                 result
             } catch (e: Exception) {

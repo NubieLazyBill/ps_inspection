@@ -126,7 +126,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingR5002sA1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -134,7 +134,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingR5002sB1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -142,7 +142,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingR5002sC1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -152,7 +152,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingR5002sA2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -160,7 +160,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingR5002sB2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -168,7 +168,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingR5002sC2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -339,7 +339,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVsht31A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -347,7 +347,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVsht31B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -355,7 +355,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVsht31C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -525,7 +525,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVlt30A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -533,7 +533,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVlt30B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -541,7 +541,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVlt30C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -618,7 +618,7 @@
                     android:stretchColumns="*">
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtTrachukovskayaA"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -626,7 +626,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtTrachukovskayaB"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -634,7 +634,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtTrachukovskayaC"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -684,7 +684,7 @@
                     android:stretchColumns="*">
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oil2tnTrachukovskayaA"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -692,7 +692,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oil2tnTrachukovskayaB"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -700,7 +700,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oil2tnTrachukovskayaC"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -750,7 +750,7 @@
                     android:stretchColumns="*">
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oil1tnTrachukovskayaA"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -758,7 +758,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oil1tnTrachukovskayaB"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -766,7 +766,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oil1tnTrachukovskayaC"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -846,7 +846,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl32A1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -854,7 +854,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl32B1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -862,7 +862,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl32C1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -872,7 +872,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl32A2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -880,7 +880,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl32B2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -888,7 +888,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl32C2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -959,7 +959,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVshl32A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -967,7 +967,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVshl32B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -975,7 +975,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVshl32C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1055,7 +1055,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl21A1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1063,7 +1063,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl21B1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1071,7 +1071,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl21C1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1081,7 +1081,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl21A2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1089,7 +1089,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl21B2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1097,7 +1097,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl21C2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1168,7 +1168,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVshl21A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1176,7 +1176,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVshl21B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1184,7 +1184,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVshl21C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1264,7 +1264,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVsht22A1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1272,7 +1272,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVsht22B1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1280,7 +1280,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVsht22C1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1290,7 +1290,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVsht22A2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1298,7 +1298,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVsht22B2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1306,7 +1306,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVsht22C2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1377,7 +1377,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVsht22A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1385,7 +1385,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVsht22B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1393,7 +1393,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVsht22C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1473,7 +1473,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVlt20A1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1481,7 +1481,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVlt20B1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1489,7 +1489,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVlt20C1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1499,7 +1499,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVlt20A2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1507,7 +1507,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVlt20B2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1515,7 +1515,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVlt20C2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1586,7 +1586,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVlt20A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1594,7 +1594,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVlt20B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1602,7 +1602,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVlt20C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1682,7 +1682,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVsht11A1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1690,7 +1690,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVsht11B1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1698,7 +1698,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVsht11C1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1708,7 +1708,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVsht11A2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1716,7 +1716,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVsht11B2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1724,7 +1724,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVsht11C2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1795,7 +1795,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVsht11A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1803,7 +1803,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVsht11B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1811,7 +1811,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVsht11C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1891,7 +1891,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl12A1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1899,7 +1899,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl12B1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1907,7 +1907,7 @@
                             android:entries="@array/purging_readings_v_500_I"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl12C1"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1917,7 +1917,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl12A2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1925,7 +1925,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl12B2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -1933,7 +1933,7 @@
                             android:entries="@array/purging_readings_v_500_II"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/purgingVshl12C2"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2004,7 +2004,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVshl12A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2012,7 +2012,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVshl12B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2020,7 +2020,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oilTtVshl12C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2100,7 +2100,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oil2tnBelozernayaA"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2108,7 +2108,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oil2tnBelozernayaB"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2116,7 +2116,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/oil2tnBelozernayaC"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2205,7 +2205,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn1500Cascade1A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2213,7 +2213,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn1500Cascade1B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2221,7 +2221,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn1500Cascade1C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2244,7 +2244,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn1500Cascade2A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2252,7 +2252,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn1500Cascade2B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2260,7 +2260,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn1500Cascade2C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2283,7 +2283,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn1500Cascade3A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2291,7 +2291,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn1500Cascade3B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2299,7 +2299,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn1500Cascade3C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2322,7 +2322,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn1500Cascade4A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2330,7 +2330,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn1500Cascade4B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2338,7 +2338,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn1500Cascade4C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2427,7 +2427,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn2500Cascade1A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2435,7 +2435,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn2500Cascade1B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2443,7 +2443,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn2500Cascade1C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2466,7 +2466,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn2500Cascade2A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2474,7 +2474,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn2500Cascade2B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2482,7 +2482,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn2500Cascade2C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2505,7 +2505,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn2500Cascade3A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2513,7 +2513,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn2500Cascade3B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2521,7 +2521,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn2500Cascade3C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2544,7 +2544,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn2500Cascade4A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2552,7 +2552,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn2500Cascade4B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2560,7 +2560,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn2500Cascade4C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2650,7 +2650,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn500Sgres1Cascade1A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2658,7 +2658,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn500Sgres1Cascade1B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2666,7 +2666,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn500Sgres1Cascade1C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2689,7 +2689,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn500Sgres1Cascade2A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2697,7 +2697,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn500Sgres1Cascade2B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2705,7 +2705,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn500Sgres1Cascade2C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2728,7 +2728,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn500Sgres1Cascade3A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2736,7 +2736,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn500Sgres1Cascade3B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2744,7 +2744,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn500Sgres1Cascade3C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2767,7 +2767,7 @@
                     </TableRow>
 
                     <TableRow>
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn500Sgres1Cascade4A"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2775,7 +2775,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn500Sgres1Cascade4B"
                             android:layout_width="0dp"
                             android:layout_height="48dp"
@@ -2783,7 +2783,7 @@
                             android:entries="@array/purging_and_oil_readings"
                             android:gravity="center" />
 
-                        <Spinner
+                        <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                             android:id="@+id/tn500Sgres1Cascade4C"
                             android:layout_width="0dp"
                             android:layout_height="48dp"

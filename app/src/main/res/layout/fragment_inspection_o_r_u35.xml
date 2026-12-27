@@ -210,7 +210,7 @@
                         android:text="@string/tt_35_2_tsn_A"
                         android:textSize="16sp" />
 
-                    <Spinner
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                         android:id="@+id/tt_35_2_tsn_A_input"
                         android:layout_width="0dp"
                         android:layout_height="50dp"
@@ -229,7 +229,7 @@
                         android:text="@string/tt_35_2_tsn_B"
                         android:textSize="16sp" />
 
-                    <Spinner
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                         android:id="@+id/tt_35_2_tsn_B_input"
                         android:layout_width="0dp"
                         android:layout_height="50dp"
@@ -248,7 +248,7 @@
                         android:text="@string/tt_35_2_tsn_C"
                         android:textSize="16sp" />
 
-                    <Spinner
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                         android:id="@+id/tt_35_2_tsn_C_input"
                         android:layout_width="0dp"
                         android:layout_height="50dp"
@@ -329,7 +329,7 @@
                         android:text="@string/tt_35_3_tsn_A"
                         android:textSize="16sp" />
 
-                    <Spinner
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                         android:id="@+id/tt_35_3_tsn_A_input"
                         android:layout_width="0dp"
                         android:layout_height="50dp"
@@ -348,7 +348,7 @@
                         android:text="@string/tt_35_3_tsn_B"
                         android:textSize="16sp" />
 
-                    <Spinner
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                         android:id="@+id/tt_35_3_tsn_B_input"
                         android:layout_width="0dp"
                         android:layout_height="50dp"
@@ -367,7 +367,7 @@
                         android:text="@string/tt_35_3_tsn_C"
                         android:textSize="16sp" />
 
-                    <Spinner
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                         android:id="@+id/tt_35_3_tsn_C_input"
                         android:layout_width="0dp"
                         android:layout_height="50dp"
@@ -448,7 +448,7 @@
                         android:text="@string/v_35_2_tsn_A"
                         android:textSize="16sp" />
 
-                    <Spinner
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                         android:id="@+id/v_35_2_tsn_A_input"
                         android:layout_width="0dp"
                         android:layout_height="50dp"
@@ -467,7 +467,7 @@
                         android:text="@string/v_35_2_tsn_B"
                         android:textSize="16sp" />
 
-                    <Spinner
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                         android:id="@+id/v_35_2_tsn_B_input"
                         android:layout_width="0dp"
                         android:layout_height="50dp"
@@ -486,7 +486,7 @@
                         android:text="@string/v_35_2_tsn_C"
                         android:textSize="16sp" />
 
-                    <Spinner
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                         android:id="@+id/v_35_2_tsn_C_input"
                         android:layout_width="0dp"
                         android:layout_height="50dp"
@@ -568,7 +568,7 @@
                         android:text="@string/v_35_3_tsn_A"
                         android:textSize="16sp" />
 
-                    <Spinner
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                         android:id="@+id/v_35_3_tsn_A_input"
                         android:layout_width="0dp"
                         android:layout_height="50dp"
@@ -587,7 +587,7 @@
                         android:text="@string/v_35_3_tsn_B"
                         android:textSize="16sp" />
 
-                    <Spinner
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                         android:id="@+id/v_35_3_tsn_B_input"
                         android:layout_width="0dp"
                         android:layout_height="50dp"
@@ -606,7 +606,7 @@
                         android:text="@string/v_35_3_tsn_C"
                         android:textSize="16sp" />
 
-                    <Spinner
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner
                         android:id="@+id/v_35_3_tsn_C_input"
                         android:layout_width="0dp"
                         android:layout_height="50dp"

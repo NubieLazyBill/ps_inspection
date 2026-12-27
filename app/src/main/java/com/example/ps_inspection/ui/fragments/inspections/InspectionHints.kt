@@ -24,9 +24,8 @@ data class InspectionHintTarget(
 )
 
 /**
- * Подсказки «как на ОРУ-35»: при фокусе на пустом EditText, открытии Spinner
- * или нажатии на ещё не заполненную кнопку-переключатель показывается Toast
- * со значением из прошлого осмотра.
+ * Подсказки «как на ОРУ-35»: при касании любого поля (даже уже заполненного)
+ * показывается Toast со значением из прошлого осмотра.
  */
 object InspectionHints {
 
@@ -40,22 +39,16 @@ object InspectionHints {
             val messageValue = if (view is ImageButton) formatButtonState(rawValue) else rawValue
 
             when (view) {
-                is EditText -> view.setOnFocusChangeListener { _, hasFocus ->
-                    if (hasFocus && view.text.toString().isEmpty()) {
-                        show(context, "📌 ${target.label}: последнее $messageValue")
-                    }
+                is EditText -> attachTouchHint(view) {
+                    show(context, "📌 ${target.label}: последнее $messageValue")
                 }
 
                 is Spinner -> attachTouchHint(view) {
-                    if (view.selectedItemPosition == 0) {
-                        show(context, "📌 ${target.label}: последнее '$messageValue'")
-                    }
+                    show(context, "📌 ${target.label}: последнее '$messageValue'")
                 }
 
                 is ImageButton -> attachTouchHint(view) {
-                    if ((view.tag as? String ?: "○") == "○") {
-                        show(context, "📌 ${target.label}: последнее $messageValue")
-                    }
+                    show(context, "📌 ${target.label}: последнее $messageValue")
                 }
             }
         }

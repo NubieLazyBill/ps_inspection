@@ -1844,7 +1844,7 @@
 
                 <TableRow>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:padding="4dp" android:text="Ввод 220кВ" android:textSize="12sp" />
-                    <Spinner android:id="@+id/atg3_b_pressure_220" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:textAlignment="center" android:paddingStart="36dp" android:entries="@array/pressure_220_3ATG_B"/>
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner android:id="@+id/atg3_b_pressure_220" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:textAlignment="center" android:paddingStart="36dp" android:entries="@array/pressure_220_3ATG_B"/>
                 </TableRow>
 
                 <TableRow>
@@ -2652,7 +2652,7 @@
                 <!-- ТТ нейтрали -->
                 <TableRow>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:padding="4dp" android:text="ТТ нейтрали" android:textSize="12sp" />
-                    <Spinner android:id="@+id/reactor_c_tt_neutral" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:entries="@array/purging_and_oil_readings" />
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner android:id="@+id/reactor_c_tt_neutral" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:entries="@array/purging_and_oil_readings" />
                 </TableRow>
             </TableLayout>
         </LinearLayout>
@@ -2906,7 +2906,7 @@
                 <!-- ТТ нейтрали -->
                 <TableRow>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:padding="4dp" android:text="ТТ нейтрали" android:textSize="12sp" />
-                    <Spinner android:id="@+id/reactor_b_tt_neutral" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:entries="@array/purging_and_oil_readings" />
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner android:id="@+id/reactor_b_tt_neutral" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:entries="@array/purging_and_oil_readings" />
                 </TableRow>
             </TableLayout>
         </LinearLayout>
@@ -3219,7 +3219,7 @@
                 <!-- ТТ нейтрали -->
                 <TableRow>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:padding="4dp" android:text="ТТ нейтрали" android:textSize="12sp" />
-                    <Spinner android:id="@+id/reactor_a_tt_neutral" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:entries="@array/purging_and_oil_readings" />
+                    <com.example.ps_inspection.ui.widgets.SelectionAwareSpinner android:id="@+id/reactor_a_tt_neutral" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:entries="@array/purging_and_oil_readings" />
                 </TableRow>
             </TableLayout>
         </LinearLayout>
