@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_archive"
+    app:startDestination="@id/archiveHomeFragment">
+
+    <fragment
+        android:id="@+id/archiveHomeFragment"
+        android:name="com.example.ps_inspection.ui.fragments.ArchiveHomeFragment"
+        android:label="Архив осмотра">
+
+        <action
+            android:id="@+id/action_archiveHome_to_archiveORU35"
+            app:destination="@id/archiveInspectionORU35" />
+
+        <action
+            android:id="@+id/action_archiveHome_to_archiveORU220"
+            app:destination="@id/archiveInspectionORU220" />
+
+        <action
+            android:id="@+id/action_archiveHome_to_archiveORU500"
+            app:destination="@id/archiveInspectionORU500" />
+
+        <action
+            android:id="@+id/action_archiveHome_to_archiveATG"
+            app:destination="@id/archiveInspectionATG" />
+
+        <action
+            android:id="@+id/action_archiveHome_to_archiveBuildings"
+            app:destination="@id/archiveInspectionBuildings" />
+
+        <action
+            android:id="@+id/action_archiveHome_to_archivePipelines"
+            app:destination="@id/archiveInspectionPipelines" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/archiveInspectionORU35"
+        android:name="com.example.ps_inspection.ui.fragments.inspections.InspectionORU35"
+        android:label="Архив · ОРУ-35" />
+
+    <fragment
+        android:id="@+id/archiveInspectionORU220"
+        android:name="com.example.ps_inspection.ui.fragments.inspections.InspectionORU220"
+        android:label="Архив · ОРУ-220" />
+
+    <fragment
+        android:id="@+id/archiveInspectionORU500"
+        android:name="com.example.ps_inspection.ui.fragments.inspections.InspectionORU500"
+        android:label="Архив · ОРУ-500" />
+
+    <fragment
+        android:id="@+id/archiveInspectionATG"
+        android:name="com.example.ps_inspection.ui.fragments.inspections.InspectionATG"
+        android:label="Архив · АТГ и Реактор" />
+
+    <fragment
+        android:id="@+id/archiveInspectionBuildings"
+        android:name="com.example.ps_inspection.ui.fragments.inspections.InspectionBuildings"
+        android:label="Архив · Здания и помещения" />
+
+    <fragment
+        android:id="@+id/archiveInspectionPipelines"
+        android:name="com.example.ps_inspection.ui.fragments.inspections.InspectionPipelines"
+        android:label="Архив · Трубопроводы и пломбы" />
+</navigation>

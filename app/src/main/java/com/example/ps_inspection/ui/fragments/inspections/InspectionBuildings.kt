@@ -88,6 +88,8 @@ class InspectionBuildings : Fragment() {
         registerMediaButton(findImageButton(R.id.btnMediaArtesianWell), "Здание артезианской скважины")
         registerMediaButton(findImageButton(R.id.btnMediaRoomAb), "Помещение 1 (2) АБ")
         registerMediaButton(findImageButton(R.id.btnMediaBasement), "Помещение п/этажа №1,2,3")
+        registerMediaButton(findImageButton(R.id.btnMediaWaterTank), "Здание ёмкости запаса воды")
+        registerMediaButton(findImageButton(R.id.btnMediaAsuContainer), "Контейнер АСУ ОТ")
 
         registerCommentButton(findImageButton(R.id.btnCommentCompressor1), "Компрессорная №1")
         registerCommentButton(findImageButton(R.id.btnCommentBallroom1), "Баллоная №1")
@@ -101,6 +103,8 @@ class InspectionBuildings : Fragment() {
         registerCommentButton(findImageButton(R.id.btnCommentArtesianWell), "Здание артезианской скважины")
         registerCommentButton(findImageButton(R.id.btnCommentRoomAb), "Помещение 1 (2) АБ")
         registerCommentButton(findImageButton(R.id.btnCommentBasement), "Помещение п/этажа №1,2,3")
+        registerCommentButton(findImageButton(R.id.btnCommentWaterTank), "Здание ёмкости запаса воды")
+        registerCommentButton(findImageButton(R.id.btnCommentAsuContainer), "Контейнер АСУ ОТ")
     }
 
     private fun findImageButton(id: Int): ImageButton? {
@@ -200,6 +204,9 @@ class InspectionBuildings : Fragment() {
         updateEditTextIfNeeded(findEditText(R.id.etRoomAbTemp), data.roomAbTemp)
         updateButtonState(findImageButton(R.id.btnBasementHeating), data.basementHeating)
         updateEditTextIfNeeded(findEditText(R.id.etBasementTemp), data.basementTemp)
+        updateButtonState(findImageButton(R.id.btnWaterTankHeating), data.waterTankHeating)
+        updateEditTextIfNeeded(findEditText(R.id.etWaterTankFillPercent), data.waterTankFillPercent)
+        updateEditTextIfNeeded(findEditText(R.id.etAsuContainerTemp), data.asuContainerTemp)
 
         updateEditTextIfNeeded(findEditText(R.id.etFirePumpWaterLevel), data.firePumpWaterLevel)
 
@@ -340,6 +347,15 @@ class InspectionBuildings : Fragment() {
         setupEditTextListener(R.id.etFirePumpWaterLevel) { text ->
             sharedViewModel.updateBuildingsData { firePumpWaterLevel = text }
         }
+        setupButtonListener(R.id.btnWaterTankHeating) { state ->
+            sharedViewModel.updateBuildingsData { waterTankHeating = state }
+        }
+        setupEditTextListener(R.id.etWaterTankFillPercent) { text ->
+            sharedViewModel.updateBuildingsData { waterTankFillPercent = text }
+        }
+        setupEditTextListener(R.id.etAsuContainerTemp) { text ->
+            sharedViewModel.updateBuildingsData { asuContainerTemp = text }
+        }
     }
 
     private fun setupButtonListener(buttonId: Int, onStateChanged: (String) -> Unit) {
@@ -391,6 +407,10 @@ class InspectionBuildings : Fragment() {
 
     /** Подсказки: последние значения из Google Sheets, при недоступности — локальный прошлый осмотр. */
     private fun setupPreviousValueHints() {
+        if (sharedViewModel.isPreviewMode) {
+            applyArchiveReadOnlyMode(requireView(), "Здания и помещения")
+            return
+        }
         val previous = lastInspectionManager.getLastBuildingsData()
         val localValues: Map<String, String> = if (previous == null) emptyMap() else mapOf(
             "Компр1 арматура" to previous.compressor1Valve,
@@ -422,7 +442,10 @@ class InspectionBuildings : Fragment() {
             "Мастерская темп" to previous.workshopTemp,
             "Помещ АБ темп" to previous.roomAbTemp,
             "Подвал темп" to previous.basementTemp,
-            "НПТ уровень воды" to previous.firePumpWaterLevel
+            "НПТ уровень воды" to previous.firePumpWaterLevel,
+            "Ёмкость запаса воды обогрев" to previous.waterTankHeating,
+            "Ёмкость запаса воды заполнение %" to previous.waterTankFillPercent,
+            "Контейнер АСУ ОТ температура °C" to previous.asuContainerTemp
         )
         val hintViews: Map<String, View?> = mapOf(
             "Компр1 арматура" to findImageButton(R.id.btnCompressor1Valve),
@@ -454,7 +477,10 @@ class InspectionBuildings : Fragment() {
             "Мастерская темп" to findEditText(R.id.etWorkshopTemp),
             "Помещ АБ темп" to findEditText(R.id.etRoomAbTemp),
             "Подвал темп" to findEditText(R.id.etBasementTemp),
-            "НПТ уровень воды" to findEditText(R.id.etFirePumpWaterLevel)
+            "НПТ уровень воды" to findEditText(R.id.etFirePumpWaterLevel),
+            "Ёмкость запаса воды обогрев" to findImageButton(R.id.btnWaterTankHeating),
+            "Ёмкость запаса воды заполнение %" to findEditText(R.id.etWaterTankFillPercent),
+            "Контейнер АСУ ОТ температура °C" to findEditText(R.id.etAsuContainerTemp)
         )
         viewLifecycleOwner.lifecycleScope.launch {
             sharedViewModel.lastValuesFromSheets.collect { sheetValues ->

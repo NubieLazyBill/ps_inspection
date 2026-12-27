@@ -17,7 +17,10 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.ps_inspection.data.repositories.AutoSaveManager
+import com.example.ps_inspection.data.utils.ArchiveFieldSection
 import com.example.ps_inspection.data.utils.ExcelExportService
+import com.example.ps_inspection.data.utils.InspectionFieldCatalog
+import com.example.ps_inspection.data.utils.ProgressCalculator
 import com.example.ps_inspection.R
 import com.example.ps_inspection.viewmodel.SharedInspectionViewModel
 import com.example.ps_inspection.databinding.FragmentHomeScreenBinding
@@ -137,6 +140,10 @@ class HomeScreen : Fragment() {
             saveCurrentData() // Сохраняем перед переходом
             findNavController().navigate(R.id.action_homeScreen_to_inspectionBuildings)
         }
+        binding.cardPipelines.setOnClickListener {
+            saveCurrentData()
+            findNavController().navigate(R.id.action_homeScreen_to_inspectionPipelines)
+        }
 
         // Кнопки нижней панели
         binding.btnBottomArchive.setOnClickListener {
@@ -145,7 +152,7 @@ class HomeScreen : Fragment() {
         }
 
         binding.btnBottomSave.setOnClickListener {
-            exportToExcel()
+            requestExport()
         }
 
         binding.btnBottomClear.setOnClickListener {
@@ -197,23 +204,27 @@ class HomeScreen : Fragment() {
     private fun updateProgressIndicators() {
         updateCardProgress(
             binding.tvProgressOru35,
-            calculateORU35Progress()
+            ProgressCalculator.calculateORU35(sharedViewModel.oru35Data.value)
         )
         updateCardProgress(
             binding.tvProgressOru220,
-            calculateORU220Progress()
+            ProgressCalculator.calculateORU220(sharedViewModel.oru220Data.value)
         )
         updateCardProgress(
             binding.tvProgressOru500,
-            calculateORU500Progress()
+            ProgressCalculator.calculateORU500(sharedViewModel.oru500Data.value)
         )
         updateCardProgress(
             binding.tvProgressAtg,
-            calculateATGProgress()
+            ProgressCalculator.calculateATG(sharedViewModel.atgData.value)
         )
         updateCardProgress(
             binding.tvProgressBuildings,
-            calculateBuildingsProgress()
+            ProgressCalculator.calculateBuildings(sharedViewModel.buildingsData.value)
+        )
+        updateCardProgress(
+            binding.tvProgressPipelines,
+            ProgressCalculator.calculatePipelines(sharedViewModel.buildingsData.value)
         )
     }
 
@@ -388,6 +399,55 @@ class HomeScreen : Fragment() {
         return (filled * 100 / fields.size)
     }
 
+    private fun requestExport() {
+        val sections = InspectionFieldCatalog.sections(
+            sharedViewModel.oru35Data.value,
+            sharedViewModel.oru220Data.value,
+            sharedViewModel.oru500Data.value,
+            sharedViewModel.atgData.value,
+            sharedViewModel.buildingsData.value
+        )
+        val missingSections: List<ArchiveFieldSection> = sections.mapNotNull { section ->
+            val missing = section.fields.filterNot { isFilledValue(it.value) }
+            if (missing.isEmpty()) null else ArchiveFieldSection(section.title, missing)
+        }.toMutableList().also { list ->
+            if (!isFilledValue(sharedViewModel.outdoorTemp.value)) {
+                list.add(0, ArchiveFieldSection("Погода", listOf(
+                    com.example.ps_inspection.data.utils.ArchiveFieldRow(
+                        "t наружного воздуха",
+                        sharedViewModel.outdoorTemp.value
+                    )
+                )))
+            }
+        }
+        if (missingSections.isEmpty()) {
+            exportToExcel()
+            return
+        }
+
+        val totalMissing = missingSections.sumOf { it.fields.size }
+        val message = buildString {
+            append("Не заполнено показаний: $totalMissing.\n\n")
+            missingSections.forEach { section ->
+                append("${section.title}:\n")
+                section.fields.forEach { field -> append("• ${field.label}\n") }
+                append("\n")
+            }
+            append("Всё равно сохранить осмотр в Excel?")
+        }
+        AlertDialog.Builder(requireContext())
+            .setTitle("⚠️ Не все показания заполнены")
+            .setMessage(message.trim())
+            .setPositiveButton("Сохранить всё равно") { _, _ -> exportToExcel() }
+            .setNegativeButton("Вернуться к осмотру", null)
+            .show()
+    }
+
+    private fun isFilledValue(value: String): Boolean {
+        val trimmed = value.trim()
+        return trimmed.isNotEmpty() && trimmed !in setOf("○", "---", "—", "-", "- - - -", "Выберите")
+    }
+
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun exportToExcel() {
         try {
@@ -398,11 +458,11 @@ class HomeScreen : Fragment() {
             val buildingsData = sharedViewModel.buildingsData.value
             val temp = sharedViewModel.outdoorTemp.value
 
-            val progressOru35 = calculateORU35Progress()
-            val progressOru220 = calculateORU220Progress()
-            val progressOru500 = calculateORU500Progress()
-            val progressAtg = calculateATGProgress()
-            val progressBuildings = calculateBuildingsProgress()
+            val progressOru35 = ProgressCalculator.calculateORU35(oru35Data)
+            val progressOru220 = ProgressCalculator.calculateORU220(oru220Data)
+            val progressOru500 = ProgressCalculator.calculateORU500(oru500Data)
+            val progressAtg = ProgressCalculator.calculateATG(atgData)
+            val progressBuildings = ProgressCalculator.calculateBuildings(buildingsData)
 
             val exportService = ExcelExportService(requireContext())
             val fileUri = exportService.exportToExcel(

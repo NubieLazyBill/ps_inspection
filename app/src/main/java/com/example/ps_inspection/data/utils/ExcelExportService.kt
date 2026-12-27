@@ -346,6 +346,9 @@ class ExcelExportService(private val context: Context) {
 
         Log.d("ExcelExport", "=== fillDataToTemplate START ===")
 
+        // Даты в бланке: шире и по левому краю, чтобы не обрезались крайние цифры.
+        sheet.setColumnWidth(1, 14 * 256)
+        sheet.setColumnWidth(14, 14 * 256)
         setCellValue(sheet, 0, 1, currentDate)
         setCellValue(sheet, 0, 14, currentDate)
 
@@ -353,8 +356,9 @@ class ExcelExportService(private val context: Context) {
         Log.d("ExcelExport", "outdoorTemp='$outdoorTemp', isNotBlank=${outdoorTemp.isNotBlank()}")
         if (outdoorTemp.isNotBlank()) {
             Log.d("ExcelExport", "Пишем в R0(17) и F54(5)")
-            setCellValue(sheet, 0, 19, outdoorTemp)
-            setCellValue(sheet, 54, 7, outdoorTemp)
+            val outdoorTempWithUnit = appendUnit(outdoorTemp, " °C")
+            setCellValue(sheet, 0, 19, outdoorTempWithUnit)
+            setCellValue(sheet, 54, 7, outdoorTempWithUnit)
         } else {
             Log.d("ExcelExport", "outdoorTemp ПУСТОЙ - не пишем")
         }
@@ -756,7 +760,7 @@ class ExcelExportService(private val context: Context) {
         setCellValue(sheet, 29, 15, buildingsData.firePumpValve)
         setCellValue(sheet, 29, 18, buildingsData.firePumpHeating)
         setCellValue(sheet, 29, 21, buildingsData.firePumpTemp)
-        setCellValue(sheet, 29, 23, buildingsData.firePumpWaterLevel)
+        setCellValue(sheet, 29, 23, appendUnit(buildingsData.firePumpWaterLevel, "%"))
 
         setCellValue(sheet, 30, 18, buildingsData.workshopHeating)
         setCellValue(sheet, 30, 21, buildingsData.workshopTemp)
@@ -771,13 +775,27 @@ class ExcelExportService(private val context: Context) {
         setCellValue(sheet, 34, 18, buildingsData.basementHeating)
         setCellValue(sheet, 34, 21, buildingsData.basementTemp)
 
+        // Новые объекты в разделе «Здания и помещения» (строки Excel 36 и 37).
+        setCellValue(sheet, 35, 18, buildingsData.waterTankHeating)
+        setCellValue(sheet, 35, 24, appendUnit(buildingsData.waterTankFillPercent, "%"))
+        setCellValue(sheet, 36, 21, buildingsData.asuContainerTemp)
+
+        // Трубопроводы воздушной сети ПС и пломбы резервных фаз.
+        setCellValue(sheet, 38, 15, buildingsData.pipelineOru500)
+        setCellValue(sheet, 39, 15, buildingsData.pipelineOru220)
+        setCellValue(sheet, 40, 15, buildingsData.pipelineOru35)
+        setCellValue(sheet, 45, 15, buildingsData.reserveAtgSealDrain)
+        setCellValue(sheet, 45, 19, buildingsData.reserveAtgSealOpen)
+        setCellValue(sheet, 47, 15, buildingsData.reserveR500SealDrain)
+        setCellValue(sheet, 47, 19, buildingsData.reserveR500SealOpen)
+
         // Осмотр выполнил (сначала должность, потом ФИО — как в шаблоне)
         if (inspectorName.isNotBlank()) {
             // Левая часть — "Осмотр выполнил:"
             setCellValue(sheet, 58, 8, "$inspectorPosition $inspectorName")
 
             // Правая часть — "Осмотр выполнил:"
-            setCellValue(sheet, 59, 19, "$inspectorPosition $inspectorName")
+            setCellValue(sheet, 61, 19, "$inspectorPosition $inspectorName")
         }
     }
 
@@ -791,12 +809,26 @@ class ExcelExportService(private val context: Context) {
             val originalStyle = cell.cellStyle
             val newStyle = sheet.workbook.createCellStyle()
             newStyle.cloneStyleFrom(originalStyle)  // копируем всё из шаблона
-            newStyle.alignment = HorizontalAlignment.CENTER
+            newStyle.alignment = if (rowNum == 0 && (colNum == 1 || colNum == 14)) {
+                HorizontalAlignment.LEFT
+            } else {
+                HorizontalAlignment.CENTER
+            }
             newStyle.verticalAlignment = VerticalAlignment.CENTER
             cell.cellStyle = newStyle
         } catch (e: Exception) {
             e.printStackTrace()
         }
+    }
+
+    private fun appendUnit(value: String, unit: String): String {
+        val trimmed = value.trim()
+        if (trimmed.isEmpty() || trimmed == "---" || trimmed == "—" ||
+            trimmed.equals("null", ignoreCase = true) || trimmed.endsWith(unit.trim())
+        ) {
+            return value
+        }
+        return "$trimmed$unit"
     }
 
     private fun saveWorkbookFromTemplate(workbook: Workbook, inputStream: InputStream): Uri? {
@@ -1433,7 +1465,21 @@ class ExcelExportService(private val context: Context) {
 
                 // Здания: Подвал
                 "Подвал обогрев" to buildingsData.basementHeating,
-                "Подвал темп" to buildingsData.basementTemp
+                "Подвал темп" to buildingsData.basementTemp,
+
+                // Здания: новые объекты
+                "Ёмкость запаса воды обогрев" to buildingsData.waterTankHeating,
+                "Ёмкость запаса воды заполнение %" to buildingsData.waterTankFillPercent,
+                "Контейнер АСУ ОТ температура °C" to buildingsData.asuContainerTemp,
+
+                // Трубопроводы и пломбы
+                "Трубопроводы ОРУ-500" to buildingsData.pipelineOru500,
+                "Трубопроводы ОРУ-220" to buildingsData.pipelineOru220,
+                "Трубопроводы ОРУ-35" to buildingsData.pipelineOru35,
+                "Резервная фаза АТГ пломбы слив" to buildingsData.reserveAtgSealDrain,
+                "Резервная фаза АТГ пломбы открыто" to buildingsData.reserveAtgSealOpen,
+                "Резервная фаза Р-500 2С пломбы слив" to buildingsData.reserveR500SealDrain,
+                "Резервная фаза Р-500 2С пломбы открыто" to buildingsData.reserveR500SealOpen
             )
 
             CoroutineScope(Dispatchers.IO).launch {

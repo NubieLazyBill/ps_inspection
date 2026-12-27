@@ -23,8 +23,10 @@
 | `InspectionORU500.kt` | Ввод показаний ОРУ-500 кВ |
 | `InspectionATG.kt` | Ввод показаний АТГ |
 | `InspectionBuildings.kt` | Ввод показаний по зданиям |
+| `InspectionPipelines.kt` | Ввод показаний «Трубопроводы и пломбы» (хранятся в `InspectionBuildingsData`) |
 | `ArchiveFragment.kt` | Архив осмотров (список) |
-| `ArchiveViewerActivity.kt` | Полноэкранный просмотр архивного осмотра (только чтение) |
+| `ArchiveHomeFragment.kt` | Меню архивного осмотра — как обычный выбор маршрутной карты, но только чтение |
+| `ArchiveViewerActivity.kt` | Activity архивного просмотра: те же экраны осмотра с отключёнными полями и голубым фоном |
 | `GraphsFragment.kt` | Графики / аналитика |
 | `UpdateActivity.kt` | Проверка, загрузка, проверка подписи и запуск установки обновления |
 

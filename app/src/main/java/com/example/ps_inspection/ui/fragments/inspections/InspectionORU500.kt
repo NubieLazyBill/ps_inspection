@@ -1077,6 +1077,10 @@ class InspectionORU500 : Fragment() {
 
     /** Подсказки: последние значения из Google Sheets, при недоступности — локальный прошлый осмотр. */
     private fun setupPreviousValueHints() {
+        if (sharedViewModel.isPreviewMode) {
+            applyArchiveReadOnlyMode(requireView(), "ОРУ-500")
+            return
+        }
         val previous = lastInspectionManager.getLastOru500Data()
         val localValues: Map<String, String> = if (previous == null) emptyMap() else mapOf(
             "Р-500 2С I А1" to previous.purgingR5002sA1,

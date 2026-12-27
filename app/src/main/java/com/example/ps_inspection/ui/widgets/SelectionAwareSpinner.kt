@@ -13,11 +13,14 @@ import androidx.appcompat.widget.AppCompatSpinner
 class SelectionAwareSpinner @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = android.R.attr.spinnerStyle
+    defStyleAttr: Int = androidx.appcompat.R.attr.spinnerStyle
 ) : AppCompatSpinner(context, attrs, defStyleAttr) {
 
+    /** В архивном просмотре spinner остаётся enabled (чтобы не обрезать текст), но не открывает выбор. */
+    var isSelectionReadOnly: Boolean = false
+
     override fun performClick(): Boolean {
-        if (!isEnabled) return false
+        if (!isEnabled || isSelectionReadOnly) return false
         val spinnerAdapter = adapter ?: return super.performClick()
         val count = spinnerAdapter.count
         if (count == 0) return false

@@ -1304,7 +1304,17 @@ class ArchiveFragment : Fragment() {
                 roomAbHeating = row["Помещ АБ обогрев"] ?: "",
                 roomAbTemp = row["Помещ АБ темп"] ?: "",
                 basementHeating = row["Подвал обогрев"] ?: "",
-                basementTemp = row["Подвал темп"] ?: ""
+                basementTemp = row["Подвал темп"] ?: "",
+                waterTankHeating = row["Ёмкость запаса воды обогрев"] ?: "",
+                waterTankFillPercent = row["Ёмкость запаса воды заполнение %"] ?: "",
+                asuContainerTemp = row["Контейнер АСУ ОТ температура °C"] ?: "",
+                pipelineOru500 = row["Трубопроводы ОРУ-500"] ?: "",
+                pipelineOru220 = row["Трубопроводы ОРУ-220"] ?: "",
+                pipelineOru35 = row["Трубопроводы ОРУ-35"] ?: "",
+                reserveAtgSealDrain = row["Резервная фаза АТГ пломбы слив"] ?: "",
+                reserveAtgSealOpen = row["Резервная фаза АТГ пломбы открыто"] ?: "",
+                reserveR500SealDrain = row["Резервная фаза Р-500 2С пломбы слив"] ?: "",
+                reserveR500SealOpen = row["Резервная фаза Р-500 2С пломбы открыто"] ?: ""
             )
 
             InspectionArchiveData(

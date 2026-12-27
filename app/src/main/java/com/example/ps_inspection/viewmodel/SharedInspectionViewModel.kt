@@ -11,6 +11,7 @@ import com.example.ps_inspection.data.models.InspectionBuildingsData
 import com.example.ps_inspection.data.models.InspectionORU220Data
 import com.example.ps_inspection.data.models.InspectionORU35Data
 import com.example.ps_inspection.data.models.InspectionORU500Data
+import com.example.ps_inspection.data.repositories.InspectionArchiveData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import com.example.ps_inspection.data.services.WeatherService
@@ -23,6 +24,22 @@ import java.util.UUID
 
 
 class SharedInspectionViewModel : ViewModel() {
+
+    /** true только в Activity просмотра архива: данные нельзя сохранять. */
+    var isPreviewMode: Boolean = false
+        private set
+
+    /** Загружает архив в отдельный экземпляр ViewModel для read-only просмотра. */
+    fun loadArchivePreview(archive: InspectionArchiveData) {
+        isPreviewMode = true
+        _oru35Data.value = archive.oru35
+        _oru220Data.value = archive.oru220
+        _atgData.value = archive.atg
+        _oru500Data.value = archive.oru500
+        _buildingsData.value = archive.buildings
+        _outdoorTemp.value = archive.outdoorTemp
+        markDataReady()
+    }
 
     /** Становится true после завершения восстановления автосохранения в MainActivity. */
     var isDataReady: Boolean = false
@@ -105,6 +122,7 @@ class SharedInspectionViewModel : ViewModel() {
 
     // 🔒 Приватный метод для автосохранения при КАЖДОМ изменении данных
     private fun autoSave() {
+        if (isPreviewMode) return
         try {
             autoSaveManager?.saveAllData(
                 _oru35Data.value,

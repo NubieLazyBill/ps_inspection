@@ -99,28 +99,32 @@ class InspectionORU35 : Fragment() {
             }
         }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            sharedViewModel.lastValuesFromSheets.collect { lastValues ->
-                applyHintsFromSheets(lastValues)
+        if (!sharedViewModel.isPreviewMode) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                sharedViewModel.lastValuesFromSheets.collect { lastValues ->
+                    applyHintsFromSheets(lastValues)
+                }
             }
         }
 
         // Включение меню в тулбаре
-        requireActivity().addMenuProvider(object : androidx.core.view.MenuProvider {
-            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-                menuInflater.inflate(R.menu.menu_inspection_oru35, menu)
-            }
-
-            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-                return when (menuItem.itemId) {
-                    R.id.action_voice_input -> {
-                        startMassVoiceInput()
-                        true
-                    }
-                    else -> false
+        if (!sharedViewModel.isPreviewMode) {
+            requireActivity().addMenuProvider(object : androidx.core.view.MenuProvider {
+                override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                    menuInflater.inflate(R.menu.menu_inspection_oru35, menu)
                 }
-            }
-        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
+
+                override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                    return when (menuItem.itemId) {
+                        R.id.action_voice_input -> {
+                            startMassVoiceInput()
+                            true
+                        }
+                        else -> false
+                    }
+                }
+            }, viewLifecycleOwner, Lifecycle.State.RESUMED)
+        }
 
         setupInputListeners()
         setupMediaButtons()
@@ -147,7 +151,11 @@ class InspectionORU35 : Fragment() {
             Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
         }
 
-        loadHintsFromSheets()
+        if (sharedViewModel.isPreviewMode) {
+            applyArchiveReadOnlyMode(requireView(), "ОРУ-35")
+        } else {
+            loadHintsFromSheets()
+        }
     }
 
     // ==================== ГОЛОСОВОЙ ВВОД ====================
@@ -291,10 +299,7 @@ class InspectionORU35 : Fragment() {
         if (!settingsManager.areHintsEnabled()) return
 
         val lastData = lastInspectionManager.getLastOru35Data()
-        if (lastData == null) {
-            Toast.makeText(requireContext(), "Нет данных о прошлых осмотрах", Toast.LENGTH_SHORT).show()
-            return
-        }
+        if (lastData == null) return
 
         setupEditTextHint(binding.tsn2Input, lastData.tsn2, "2ТСН уровень масла")
         setupEditTextHint(binding.tsn3Input, lastData.tsn3, "3ТСН уровень масла")

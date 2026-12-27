@@ -983,6 +983,10 @@ class InspectionATG : Fragment() {
 
     /** Подсказки: последние значения из Google Sheets, при недоступности — локальный прошлый осмотр. */
     private fun setupPreviousValueHints() {
+        if (sharedViewModel.isPreviewMode) {
+            applyArchiveReadOnlyMode(requireView(), "АТГ и Реактор")
+            return
+        }
         val previous = lastInspectionManager.getLastAtgData()
         val localValues: Map<String, String> = if (previous == null) emptyMap() else mapOf(
             "2 АТГ С бак" to previous.atg2_c_oil_tank,

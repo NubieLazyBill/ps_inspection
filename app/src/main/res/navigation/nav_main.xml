@@ -49,6 +49,10 @@
             app:destination="@id/inspectionBuildings" />
 
         <action
+            android:id="@+id/action_homeScreen_to_inspectionPipelines"
+            app:destination="@id/inspectionPipelines" />
+
+        <action
             android:id="@+id/action_homeScreen_to_archiveFragment"
             app:destination="@id/archiveFragment" />
     </fragment>
@@ -78,6 +82,11 @@
         android:id="@+id/inspectionBuildings"
         android:name="com.example.ps_inspection.ui.fragments.inspections.InspectionBuildings"
         android:label="Осмотр зданий" />
+
+    <fragment
+        android:id="@+id/inspectionPipelines"
+        android:name="com.example.ps_inspection.ui.fragments.inspections.InspectionPipelines"
+        android:label="Трубопроводы и пломбы" />
 
     <!-- АРХИВ -->
     <fragment

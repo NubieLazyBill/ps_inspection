@@ -42,5 +42,19 @@ data class InspectionBuildingsData(
     var basementHeating: String = "○",
     var basementTemp: String = "",
 
+    // Здание ёмкости запаса воды и контейнер АСУ ОТ
+    var waterTankHeating: String = "○",
+    var waterTankFillPercent: String = "",
+    var asuContainerTemp: String = "",
+
+    // Трубопроводы воздушной сети ПС и пломбы резервных фаз
+    var pipelineOru500: String = "○",
+    var pipelineOru220: String = "○",
+    var pipelineOru35: String = "○",
+    var reserveAtgSealDrain: String = "○",
+    var reserveAtgSealOpen: String = "○",
+    var reserveR500SealDrain: String = "○",
+    var reserveR500SealOpen: String = "○",
+
     var buildingsPhotoFiles: List<String> = emptyList()
 )

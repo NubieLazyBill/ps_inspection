@@ -141,13 +141,25 @@ object ProgressCalculator {
             data.kpzOpuValve, data.kpzOpuHeating, data.kpzOpuTemp,
             data.kpz2Valve, data.kpz2Heating, data.kpz2Temp,
             data.firePumpValve, data.firePumpHeating, data.firePumpTemp,
+            data.firePumpWaterLevel,
             data.workshopHeating, data.workshopTemp,
             data.artWellHeating,
             data.artesianWellHeating,
             data.roomAbHeating, data.roomAbTemp,
-            data.basementHeating, data.basementTemp
+            data.basementHeating, data.basementTemp,
+            data.waterTankHeating, data.waterTankFillPercent, data.asuContainerTemp
         )
         return calcPercent(fields)
+    }
+
+    fun calculatePipelines(data: InspectionBuildingsData): Int {
+        return calcPercent(
+            listOf(
+                data.pipelineOru500, data.pipelineOru220, data.pipelineOru35,
+                data.reserveAtgSealDrain, data.reserveAtgSealOpen,
+                data.reserveR500SealDrain, data.reserveR500SealOpen
+            )
+        )
     }
 
     private fun calcPercent(fields: List<String>): Int {
