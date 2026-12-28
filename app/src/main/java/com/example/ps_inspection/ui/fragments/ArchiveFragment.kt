@@ -78,8 +78,6 @@ class ArchiveFragment : Fragment() {
 
     private val menuProvider = object : MenuProvider {
 
-        private var showDeleted = false  // ← добавить переменную
-
         override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
             menuInflater.inflate(R.menu.menu_archive, menu)
         }
@@ -94,19 +92,6 @@ class ArchiveFragment : Fragment() {
                     showGlobalComments()
                     true
                 }
-                R.id.action_clear_archive -> {
-                    showClearAllDialog()
-                    true
-                }
-                R.id.action_clear_comments -> {
-                    showClearCommentsDialog()
-                    true
-                }
-                R.id.action_show_deleted -> {
-                    includeDeleted = !includeDeleted  // ← переключаем
-                    loadArchives(includeDeleted = includeDeleted)
-                    true
-                }
                 else -> false
             }
         }
@@ -114,11 +99,6 @@ class ArchiveFragment : Fragment() {
         override fun onPrepareMenu(menu: Menu) {
             menu.findItem(R.id.action_global_photos)?.icon?.setTint(android.graphics.Color.parseColor("#4CAF50"))
             menu.findItem(R.id.action_global_comments)?.icon?.setTint(android.graphics.Color.parseColor("#4CAF50"))
-
-            val showDeletedItem = menu.findItem(R.id.action_show_deleted)
-            if (showDeletedItem != null) {
-                showDeletedItem.title = if (includeDeleted) "👁️ Скрыть удалённые" else "👁️ Показать удалённые"
-            }
         }
     }
 
@@ -261,6 +241,7 @@ class ArchiveFragment : Fragment() {
                         progressOru500 = 0,
                         progressAtg = 0,
                         progressBuildings = 0,
+                        progressPipelines = 0,
                         isLocallyDeleted = true
                     )
                     allLocal.add(dummyArchive)
@@ -359,6 +340,7 @@ class ArchiveFragment : Fragment() {
                                 progressOru500 = ProgressCalculator.calculateORU500(archiveData.oru500),
                                 progressAtg = ProgressCalculator.calculateATG(archiveData.atg),
                                 progressBuildings = ProgressCalculator.calculateBuildings(archiveData.buildings),
+                                progressPipelines = ProgressCalculator.calculatePipelines(archiveData.buildings),
                                 serverRowId = index + 2
                             )
                         } else null

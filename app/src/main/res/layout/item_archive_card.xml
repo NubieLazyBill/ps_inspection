@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="4dp"
-    app:cardBackgroundColor="#1E293B"
+    android:layout_marginBottom="14dp"
     android:clickable="true"
-    android:foreground="?attr/selectableItemBackground">
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardBackgroundColor="#18263F"
+    app:cardCornerRadius="22dp"
+    app:cardElevation="6dp"
+    app:strokeColor="#2D4363"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,250 +19,318 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Верхняя строка: иконка + дата + меню -->
+        <!-- Шапка карточки: иконка, дата, инспектор, меню -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tvIcon"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:textSize="28sp"
-                android:gravity="center"
-                android:text="📋" />
+            <LinearLayout
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_badge"
+                android:backgroundTint="#29466B"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/tvIcon"
+                    android:layout_width="25dp"
+                    android:layout_height="25dp"
+                    android:contentDescription="Архив"
+                    android:src="@drawable/ic_archive"
+                    app:tint="#BFD8FF" />
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="12dp">
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tvTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:letterSpacing="0.06"
                     android:text="Осмотр"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
+                    android:textColor="#9FB6D6"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/tvDate"
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="27.04.2026"
-                    android:textColor="#FFFFFF"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
+                    android:layout_marginTop="1dp"
+                    android:gravity="bottom"
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/tvTime"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="14:30"
-                    android:textColor="#B0B0B0"
-                    android:textSize="14sp"
-                    android:layout_marginTop="2dp" />
+                    <TextView
+                        android:id="@+id/tvDate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="27.04.2026"
+                        android:textColor="#FFFFFF"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvTime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginBottom="2dp"
+                        android:text="14:30"
+                        android:textColor="#B5C7DF"
+                        android:textSize="14sp" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvInspector"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
                     android:text="Иванов И.И."
-                    android:textColor="#4CAF50"
-                    android:textSize="12sp"
-                    android:layout_marginTop="4dp" />
-
-                <TextView
-                    android:id="@+id/tvSource"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="📱 Локально"
-                    android:textColor="#888888"
-                    android:textSize="10sp"
-                    android:layout_marginTop="2dp" />
-
+                    android:textColor="#81C784"
+                    android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- Кнопка меню (три точки) -->
             <ImageView
                 android:id="@+id/btnMenu"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:src="@drawable/ic_more_vert"
-                android:padding="8dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
+                android:contentDescription="Действия с осмотром"
                 android:focusable="true"
-                app:tint="#FFFFFF" />
-
+                android:padding="8dp"
+                android:src="@drawable/ic_more_vert"
+                app:tint="#D6E3F5" />
         </LinearLayout>
 
-        <!-- Индикаторы секций с процентами -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="12dp"
-            android:gravity="center">
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <!-- ОРУ-35 -->
+            <TextView
+                android:id="@+id/tvSource"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📱 Локально"
+                android:textColor="#9FB6D6"
+                android:textSize="11sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:text="Заполнение по разделам"
+                android:textColor="#7F97B5"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="8dp"
+            android:background="#1FFFFFFF" />
+
+        <!-- Проценты: 2 ряда по 3 раздела, включая Трубопроводы и пломбы -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical"
                 android:gravity="center"
-                android:padding="4dp">
+                android:orientation="vertical"
+                android:padding="3dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ОРУ-35"
+                    android:textColor="#9FB6D6"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvProgressOru35Archive"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0%"
-                    android:textSize="12sp"
-                    android:textColor="#9E9E9E"
+                    android:layout_marginTop="4dp"
                     android:background="@drawable/bg_progress_empty"
                     android:paddingHorizontal="8dp"
-                    android:paddingVertical="2dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="35"
-                    android:textColor="#B0B0B0"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
+                    android:paddingVertical="2dp"
+                    android:text="0%"
+                    android:textColor="#9E9E9E"
+                    android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- ОРУ-220 -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical"
                 android:gravity="center"
-                android:padding="4dp">
+                android:orientation="vertical"
+                android:padding="3dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ОРУ-220"
+                    android:textColor="#9FB6D6"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvProgressOru220Archive"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0%"
-                    android:textSize="12sp"
-                    android:textColor="#9E9E9E"
+                    android:layout_marginTop="4dp"
                     android:background="@drawable/bg_progress_empty"
                     android:paddingHorizontal="8dp"
-                    android:paddingVertical="2dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="220"
-                    android:textColor="#B0B0B0"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
+                    android:paddingVertical="2dp"
+                    android:text="0%"
+                    android:textColor="#9E9E9E"
+                    android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- ОРУ-500 -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical"
                 android:gravity="center"
-                android:padding="4dp">
+                android:orientation="vertical"
+                android:padding="3dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ОРУ-500"
+                    android:textColor="#9FB6D6"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvProgressOru500Archive"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0%"
-                    android:textSize="12sp"
-                    android:textColor="#9E9E9E"
+                    android:layout_marginTop="4dp"
                     android:background="@drawable/bg_progress_empty"
                     android:paddingHorizontal="8dp"
-                    android:paddingVertical="2dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="500"
-                    android:textColor="#B0B0B0"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
+                    android:paddingVertical="2dp"
+                    android:text="0%"
+                    android:textColor="#9E9E9E"
+                    android:textSize="13sp" />
             </LinearLayout>
+        </LinearLayout>
 
-            <!-- АТГ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical"
                 android:gravity="center"
-                android:padding="4dp">
-
-                <TextView
-                    android:id="@+id/tvProgressAtgArchive"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="0%"
-                    android:textSize="12sp"
-                    android:textColor="#9E9E9E"
-                    android:background="@drawable/bg_progress_empty"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="2dp" />
+                android:orientation="vertical"
+                android:padding="3dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="АТГ"
-                    android:textColor="#B0B0B0"
+                    android:textColor="#9FB6D6"
                     android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvProgressAtgArchive"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_progress_empty"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp"
+                    android:text="0%"
+                    android:textColor="#9E9E9E"
+                    android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- Здания -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical"
                 android:gravity="center"
-                android:padding="4dp">
-
-                <TextView
-                    android:id="@+id/tvProgressBuildingsArchive"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="0%"
-                    android:textSize="12sp"
-                    android:textColor="#9E9E9E"
-                    android:background="@drawable/bg_progress_empty"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="2dp" />
+                android:orientation="vertical"
+                android:padding="3dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Здания"
-                    android:textColor="#B0B0B0"
+                    android:textColor="#9FB6D6"
                     android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="4dp" />
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvProgressBuildingsArchive"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_progress_empty"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp"
+                    android:text="0%"
+                    android:textColor="#9E9E9E"
+                    android:textSize="13sp" />
             </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="3dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Трубопроводы"
+                    android:textColor="#9FB6D6"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvProgressPipelinesArchive"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_progress_empty"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp"
+                    android:text="0%"
+                    android:textColor="#9E9E9E"
+                    android:textSize="13sp" />
+            </LinearLayout>
         </LinearLayout>
 
     </LinearLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

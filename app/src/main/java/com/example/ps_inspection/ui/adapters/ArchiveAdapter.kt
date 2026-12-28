@@ -54,6 +54,7 @@ class ArchiveAdapter(
             updateProgressBadge(binding.tvProgressOru500Archive, record.progressOru500)
             updateProgressBadge(binding.tvProgressAtgArchive, record.progressAtg)
             updateProgressBadge(binding.tvProgressBuildingsArchive, record.progressBuildings)
+            updateProgressBadge(binding.tvProgressPipelinesArchive, record.progressPipelines)
 
             binding.tvInspector.text = if (record.inspectorName.isNotBlank()) record.inspectorName else ""
             binding.tvSource.text = if (record.fileName.startsWith("server_")) "☁️ Сервер" else "📱 Локально"

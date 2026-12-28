@@ -33,6 +33,7 @@ data class ArchiveItem(
     val progressOru500: Int = 0,
     val progressAtg: Int = 0,
     val progressBuildings: Int = 0,
+    val progressPipelines: Int = 0,
     val serverRowId: Int? = null,
     val isLocallyDeleted: Boolean = false
 )
@@ -99,7 +100,8 @@ class InspectionArchiveManager(private val context: Context) {
                         progressOru220 = ProgressCalculator.calculateORU220(data.oru220),
                         progressOru500 = ProgressCalculator.calculateORU500(data.oru500),
                         progressAtg = ProgressCalculator.calculateATG(data.atg),
-                        progressBuildings = ProgressCalculator.calculateBuildings(data.buildings)
+                        progressBuildings = ProgressCalculator.calculateBuildings(data.buildings),
+                        progressPipelines = ProgressCalculator.calculatePipelines(data.buildings)
                     ))
                 } catch (e: Exception) { e.printStackTrace() }
             }
