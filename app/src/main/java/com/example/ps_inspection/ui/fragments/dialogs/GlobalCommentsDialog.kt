@@ -19,6 +19,7 @@ import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.example.ps_inspection.data.models.Comment
+import com.example.ps_inspection.data.utils.EquipmentNames
 import com.example.ps_inspection.data.utils.ExcelExportService
 import com.example.ps_inspection.viewmodel.SharedInspectionViewModel
 import com.google.android.material.button.MaterialButton
@@ -285,6 +286,15 @@ class GlobalCommentsDialog : DialogFragment() {
                 allComments.add(CommentItem("Здания", equipment, comment))
                 totalCommentsCount++
             }
+        }
+
+        // Показываем и выгружаем в отчёт действующие диспетчерские наименования.
+        // Внутренние ключи хранилища при этом не меняются — старые комментарии
+        // остаются привязанными к своим фото/оборудованию.
+        for (i in allComments.indices) {
+            allComments[i] = allComments[i].copy(
+                equipment = EquipmentNames.canonical(allComments[i].equipment)
+            )
         }
 
         // Сортируем по времени (сначала новые)

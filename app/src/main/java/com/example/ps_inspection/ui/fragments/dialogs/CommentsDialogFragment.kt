@@ -19,6 +19,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.example.ps_inspection.data.models.Comment
 import com.example.ps_inspection.data.repositories.UserManager
+import com.example.ps_inspection.data.utils.EquipmentNames
 import com.example.ps_inspection.ui.fragments.inspections.InspectionATG
 import com.example.ps_inspection.ui.fragments.inspections.InspectionBuildings
 import com.example.ps_inspection.ui.fragments.inspections.InspectionORU220
@@ -73,7 +74,7 @@ class CommentsDialogFragment : DialogFragment() {
         }
 
         root.addView(TextView(requireContext()).apply {
-            text = "💬 Комментарии: $equipmentName"
+            text = "💬 Комментарии: ${EquipmentNames.canonical(equipmentName)}"
             textSize = 18f
             setTypeface(null, Typeface.BOLD)
             setPadding(0, 0, 0, 16)
@@ -207,7 +208,7 @@ class CommentsDialogFragment : DialogFragment() {
 
     private fun showAddCommentDialog() {
         val input = EditText(requireContext()).apply {
-            hint = "Введите комментарий для $equipmentName..."
+                hint = "Введите комментарий для ${EquipmentNames.canonical(equipmentName)}..."
             setPadding(24, 16, 24, 16)
             setMinimumHeight(120)
             gravity = Gravity.TOP

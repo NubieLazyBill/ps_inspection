@@ -1083,7 +1083,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="АТГ резерв(3АТГ ф.А)"
+                android:text="АТГ резервная фаза (3АТГ ф.А)"
                     android:textColor="@color/black"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -2431,7 +2431,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Реактор Р-500 2С ф.С"
+                    android:text="Р-500 2С ф.С"
                     android:textColor="@color/black"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -2685,7 +2685,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Реактор Р-500 2С ф.В"
+                    android:text="Р-500 2С ф.В"
                     android:textColor="@color/black"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -2939,7 +2939,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Реактор Р-500 2С ф.А"
+                    android:text="Р-500 2С ф.А"
                     android:textColor="@color/black"
                     android:textSize="16sp"
                     android:textStyle="bold" />

@@ -20,6 +20,7 @@ import androidx.core.content.FileProvider
 import androidx.fragment.app.DialogFragment
 import com.example.ps_inspection.data.models.Photo
 import com.example.ps_inspection.data.repositories.InspectionMediaManager
+import com.example.ps_inspection.data.utils.EquipmentNames
 import com.example.ps_inspection.ui.fragments.inspections.InspectionATG
 import com.example.ps_inspection.ui.fragments.inspections.InspectionBuildings
 import com.example.ps_inspection.ui.fragments.inspections.InspectionORU220
@@ -103,7 +104,7 @@ class MediaDialogFragment : DialogFragment() {
 
         // Заголовок
         root.addView(TextView(requireContext()).apply {
-            text = "📷 $equipmentName"
+            text = "📷 ${EquipmentNames.canonical(equipmentName)}"
             textSize = 18f
             setPadding(0, 0, 0, 16)
             setTypeface(null, Typeface.BOLD)

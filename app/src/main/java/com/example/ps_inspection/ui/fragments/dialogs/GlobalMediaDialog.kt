@@ -26,6 +26,7 @@ import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.fragment.app.DialogFragment
 import com.example.ps_inspection.data.repositories.InspectionMediaManager
+import com.example.ps_inspection.data.utils.EquipmentNames
 import com.google.android.material.card.MaterialCardView
 import java.io.File
 import androidx.appcompat.app.AlertDialog
@@ -257,7 +258,14 @@ class GlobalMediaDialog : DialogFragment() {
                 val timestamp = extractTimestampFromFileName(file.name) ?: file.lastModified()
 
                 Log.d("GlobalMediaDialog", "📷 Фото: ${file.name} | оборудование: $equipmentName | секция: $section")
-                allPhotos.add(PhotoItem(file.absolutePath, section, equipmentName, timestamp))
+                allPhotos.add(
+                    PhotoItem(
+                        file.absolutePath,
+                        section,
+                        EquipmentNames.canonical(equipmentName),
+                        timestamp
+                    )
+                )
             }
         }
 

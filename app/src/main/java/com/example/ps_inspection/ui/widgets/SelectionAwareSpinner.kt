@@ -46,8 +46,20 @@ class SelectionAwareSpinner @JvmOverloads constructor(
         popup.isModal = true
         popup.width = width.coerceAtLeast(dp(130))
         // Показываем весь список, а не 5–6 строк. Если на экране не хватит
-        // места, ListPopupWindow сам ограничит высоту.
-        popup.height = ListPopupWindow.WRAP_CONTENT
+        // места снизу, центрируем список относительно строки ввода: иначе на
+        // телефонах с другим масштабом экрана последние пункты обрезаются.
+        val rowHeight = dp(40)
+        // У всплывающего окна стандартный вертикальный padding (8dp сверху и
+        // снизу) — добавляем его к запрошенной высоте, иначе последняя строка
+        // обрезается.
+        val totalHeight = count * rowHeight + dp(16)
+        val screenHeight = resources.displayMetrics.heightPixels
+        val location = IntArray(2)
+        getLocationOnScreen(location)
+        val top = (location[1] + height / 2 - totalHeight / 2)
+            .coerceIn(0, (screenHeight - totalHeight - dp(8)).coerceAtLeast(0))
+        popup.height = totalHeight
+        popup.verticalOffset = top - (location[1] + height)
         popup.setAdapter(
             SpinnerPopupAdapter(context, items, current)
         )
