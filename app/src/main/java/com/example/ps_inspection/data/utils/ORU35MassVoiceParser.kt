@@ -58,6 +58,11 @@ object ORU35MassVoiceParser {
 
     private val numberValueRegex = Regex("""\d+\s*/\s*\d+|-?\d+(?:[.,]\d+)?""")
 
+    private val allowedPhaseValues = setOf(
+        "0.0", "0.1", "0.2", "0.3", "0.4", "0.5",
+        "0.6", "0.7", "0.8", "0.9", "1.0"
+    )
+
     private val unitWords = linkedMapOf(
         "ноль" to 0, "один" to 1, "одна" to 1,
         "два" to 2, "две" to 2, "три" to 3, "четыре" to 4,
@@ -116,7 +121,12 @@ object ORU35MassVoiceParser {
 
         anchors.forEachIndexed { index, anchor ->
             val segmentEnd = anchors.getOrNull(index + 1)?.start ?: normalized.length
-            val segment = collapseSpokenNumbers(normalized.substring(anchor.end, segmentEnd))
+            // SpeechRecognizer часто ставит дефис вместо пробела:
+            // «тсн-05-06-07», «03-04-05». Это разделители, а не минус.
+            val rawSegment = normalized.substring(anchor.end, segmentEnd)
+                .replace(Regex("""(?<=[\p{L}])[-–—](?=\s*\d)"""), " ")
+                .replace(Regex("""(?<=\d)[-–—](?=\d)"""), " ")
+            val segment = collapseSpokenNumbers(rawSegment)
 
             when (anchor.kind) {
                 "TSN" -> {
@@ -164,6 +174,10 @@ object ORU35MassVoiceParser {
         result = result.replace("tch", "тсн")
         result = result.replace('v', 'в')
         result = result.replace(
+            Regex("""(?<![\p{L}\p{N}])(?:[тt][сc][нn]|[сc][тt][нn]|[тt][шщ][нn]|[тt][чc][нn])(?![\p{L}\p{N}])"""),
+            "тсн"
+        )
+        result = result.replace(
             Regex("""(?<![\p{L}\p{N}])(?:т[эе]\s*[сц]\s*[эе]{1,2}\s*н)(?![\p{L}\p{N}])"""),
             "тсн"
         )
@@ -205,6 +219,35 @@ object ORU35MassVoiceParser {
         result = result.replace(
             Regex("""(?<![\p{L}\p{N}])[фf][сc](?=\s*\d)"""),
             "фаза с "
+        )
+
+        // Неудачные расшифровки оборудования, которые встречались на телефоне:
+        // «вы 35» → В-35, «35%» / «35-37» / «35 втсн» → В-35 3ТСН,
+        // «35 20 тн» → В-35 2ТСН, «35205…» → В-35 2ТСН 05…,
+        // «тт-35 27…» → ТТ-35 2ТСН…
+        result = result.replace(
+            Regex("""(?<![\p{L}\p{N}])вы(?=\s*-?\s*35)"""),
+            "в"
+        )
+        result = result.replace(
+            Regex("""(?<=35)\s*%"""),
+            " 3 тсн"
+        )
+        result = result.replace(
+            Regex("""(?<=35)\s*[-–—]?\s*(2|3)7(?!\d)"""),
+            " $1 тсн"
+        )
+        result = result.replace(
+            Regex("""(?<=35)\s*(2|3)\s*0?\s*тн(?![\p{L}])"""),
+            " $1 тсн"
+        )
+        result = result.replace(
+            Regex("""(?<=35)\s*(?:в\s*)?тсн(?![\p{L}])"""),
+            " 3 тсн"
+        )
+        result = result.replace(
+            Regex("""(?<=35)\s*(2|3)(?=0\d)"""),
+            " $1 "
         )
 
         // «4-й», «4й», «4ый» → 4.
@@ -317,30 +360,80 @@ object ORU35MassVoiceParser {
      * часто склеивает: «0,3 0,4» приходит как «0304».
      */
     private fun extractBarePhaseValues(segment: String): List<String> {
-        val prepared = segment
+        var prepared = segment
             .replace(Regex("""(?<=\d)[-–—](?=\d)"""), " ")
-            .replace(Regex("""(?<!\d)(\d{2})[.,](\d{2})(?!\d)"""), "$1 $2")
-        val result = mutableListOf<String>()
-        for (match in numberValueRegex.findAll(prepared)) {
-            for (value in expandBarePhaseToken(match.value)) {
-                result.add(value)
-                if (result.size == 3) return result
+        // «06.08.09», «09.0908», «03.03-04» — распознаватель потерял пробелы
+        // и поставил точки. Двузначные группы с ведущим нулём — это 0,6 / 0,8 / 0,9.
+        prepared = prepared.replace(Regex("""(?<!\d)(0\d)[.,]"""), "$1 ")
+
+        val matches = numberValueRegex.findAll(prepared).toList()
+        val directTokens = matches.map { it.value }
+        val direct = expandBarePhaseTokens(directTokens)
+
+        val mergedTokens = mutableListOf<String>()
+        var index = 0
+        while (index < matches.size) {
+            val current = matches[index]
+            if (current.value == "0" && index + 1 < matches.size) {
+                val next = matches[index + 1]
+                val gap = prepared.substring(current.range.last + 1, next.range.first)
+                if (gap.all { it.isWhitespace() } && next.value.length == 1 &&
+                    next.value[0].isDigit()
+                ) {
+                    mergedTokens.add("0${next.value}")
+                    index += 2
+                    continue
+                }
             }
+            mergedTokens.add(current.value)
+            index++
+        }
+        val merged = expandBarePhaseTokens(mergedTokens)
+
+        // «0 5 10» — это 0.0 / 0.5 / 1.0, а не 0.5 / 1.0.
+        // А «1 0 9 1» — наоборот, 1.0 / 0.9 / 1.0: здесь 0 и 9 — одна десятая.
+        val chosen = when {
+            merged.size == 3 -> merged
+            direct.size == 3 -> direct
+            else -> if (merged.size > direct.size) merged else direct
+        }
+        return chosen.take(3)
+    }
+
+    private fun expandBarePhaseTokens(tokens: List<String>): List<String> {
+        val result = mutableListOf<String>()
+        for (token in tokens) {
+            result.addAll(expandBarePhaseToken(token))
         }
         return result
     }
 
     private fun expandBarePhaseToken(raw: String): List<String> {
         val token = raw.trim()
-        if (token.contains('/') || token.contains(',') || token.contains('.')) {
+        if (token.isEmpty()) return emptyList()
+        if (token.contains('/')) {
             return listOfNotNull(convertPhaseValueNumber(token))
         }
-        if (token.startsWith('-')) return listOfNotNull(convertPhaseValueNumber(token))
-        if (token.length >= 2 && token.length % 2 == 0 && token.all { it.isDigit() }) {
-            val chunks = token.chunked(2)
-            if (chunks.all { it == "10" || it[0] == '0' }) {
-                return chunks.mapNotNull { convertPhaseValueNumber(it) }
+        if (token.contains(',') || token.contains('.')) {
+            val value = convertPhaseValueNumber(token)
+            if (value in allowedPhaseValues) return listOfNotNull(value)
+            val separator = token.indexOfFirst { it == '.' || it == ',' }
+            if (separator > 0) {
+                return expandBarePhaseToken(token.substring(0, separator)) +
+                    expandBarePhaseToken(token.substring(separator + 1))
             }
+            return listOfNotNull(value)
+        }
+        if (token.startsWith('-')) return listOfNotNull(convertPhaseValueNumber(token))
+        if (token.all { it.isDigit() }) {
+            if (token == "10") return listOf("1.0")
+            if (token.length == 1) return listOfNotNull(convertPhaseValueNumber(token))
+            if (token[0] == '0') {
+                // «0304» → 0.3, 0.4; «091» → 0.9, 1.0; «050804» → 0.5, 0.8, 0.4.
+                return token.chunked(2).mapNotNull { convertPhaseValueNumber(it) }
+            }
+            // «111» / «77» — это несколько однозначных показаний, а не 111 и 77.
+            return token.mapNotNull { convertPhaseValueNumber(it.toString()) }
         }
         return listOfNotNull(convertPhaseValueNumber(token))
     }

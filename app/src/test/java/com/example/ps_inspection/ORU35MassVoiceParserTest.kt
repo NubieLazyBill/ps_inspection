@@ -231,4 +231,41 @@ class ORU35MassVoiceParserTest {
         assertEquals("0.5", values["tt353tsnB"])
         assertEquals("1.0", values["tt353tsnC"])
     }
+
+    @Test
+    fun parsesAdditionalRealPhoneTranscripts() {
+        data class Case(val text: String, val prefix: String, val values: List<String>)
+
+        val cases = listOf(
+            Case("вы 35 втсн-06.08.09", "v353tsn", listOf("0.6", "0.8", "0.9")),
+            Case("вы 35 втсн 06 08 09", "v353tsn", listOf("0.6", "0.8", "0.9")),
+            Case("в 35% 05-07-08", "v353tsn", listOf("0.5", "0.7", "0.8")),
+            Case("в 35% 0,5-07-08", "v353tsn", listOf("0.5", "0.7", "0.8")),
+            Case("тт-35 27 07 04 03", "tt352tsn", listOf("0.7", "0.4", "0.3")),
+            Case("тт-35 27 07 0403", "tt352tsn", listOf("0.7", "0.4", "0.3")),
+            Case("тт-35 27 07.04-03", "tt352tsn", listOf("0.7", "0.4", "0.3")),
+            Case("вы 35 3 тсн-05-06-77", "v353tsn", listOf("0.5", "0.6", "0.7")),
+            Case("в 35% 111", "v353tsn", listOf("1.0", "1.0", "1.0")),
+            Case("в 3520 тн-09.09.08", "v352tsn", listOf("0.9", "0.9", "0.8")),
+            Case("в 3520 тн-09.0908", "v352tsn", listOf("0.9", "0.9", "0.8")),
+            Case("в 35-37 1 0 9 1", "v353tsn", listOf("1.0", "0.9", "1.0")),
+            Case("в 35-37 1 091", "v353tsn", listOf("1.0", "0.9", "1.0")),
+            Case("в 35-37 1.091", "v353tsn", listOf("1.0", "0.9", "1.0")),
+            Case("в 35205-05-6", "v352tsn", listOf("0.5", "0.5", "0.6")),
+            Case("в 35205-05-06", "v352tsn", listOf("0.5", "0.5", "0.6")),
+            Case("в 35 2 тсн-03-04-05", "v352tsn", listOf("0.3", "0.4", "0.5"))
+        )
+
+        for (case in cases) {
+            val values = ORU35MassVoiceParser.parse(case.text)
+                .associate { it.fieldName to it.value }
+            for (index in 0 until 3) {
+                assertEquals(
+                    "${case.text} ${case.prefix}${"ABC"[index]}",
+                    case.values[index],
+                    values["${case.prefix}${"ABC"[index]}"]
+                )
+            }
+        }
+    }
 }

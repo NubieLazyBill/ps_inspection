@@ -64,14 +64,30 @@ class SplashActivity : AppCompatActivity() {
                 delay(splashDelay)
                 // Сохраняем дату показа
                 saveSplashShownToday()
-                startActivity(Intent(this@SplashActivity, MainActivity::class.java))
-                finish()
+                openMainScreen()
             }
         } else {
             // Сегодня сплеш уже показывали — сразу переходим в MainActivity
-            startActivity(Intent(this, MainActivity::class.java))
-            finish()
+            openMainScreen()
         }
+    }
+
+    /**
+     * Возвращаемся в уже открытый MainActivity, а не создаём новый поверх старого.
+     *
+     * Иначе каждый запуск из лаунчера (после сворачивания) добавлял ещё один
+     * MainActivity с новой ViewModel и стартовым «Главным меню», и приложение
+     * выглядело так, будто текущий экран и данные потерялись. CLEAR_TOP +
+     * SINGLE_TOP доводит существующий экземпляр наверх с его состоянием.
+     * Если MainActivity ещё нет (первый запуск после установки), создастся новая.
+     */
+    private fun openMainScreen() {
+        startActivity(
+            Intent(this, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            }
+        )
+        finish()
     }
 
     /**
