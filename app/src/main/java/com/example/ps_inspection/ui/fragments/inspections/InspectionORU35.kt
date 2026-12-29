@@ -157,6 +157,8 @@ class InspectionORU35 : Fragment() {
         } else {
             loadHintsFromSheets()
         }
+
+        binding.inspectionScroll.bindRememberedScroll(sharedViewModel, "oru35")
     }
 
     // ==================== ГОЛОСОВОЙ ВВОД ====================

@@ -49,6 +49,16 @@ class SharedInspectionViewModel : ViewModel() {
         isDataReady = true
     }
 
+    // Позиция прокрутки каждого экрана осмотра. Живёт в Activity-scoped
+    // ViewModel, поэтому переживает переход на другой экран и возврат.
+    private val inspectionScrollPositions = mutableMapOf<String, Int>()
+
+    fun rememberInspectionScroll(key: String, scrollY: Int) {
+        inspectionScrollPositions[key] = scrollY.coerceAtLeast(0)
+    }
+
+    fun getInspectionScroll(key: String): Int = inspectionScrollPositions[key] ?: 0
+
     private val weatherService = WeatherService()
     private lateinit var sheetsService: GoogleSheetsService
     private lateinit var appContext: Context
@@ -274,6 +284,7 @@ class SharedInspectionViewModel : ViewModel() {
 
     // Очистка (только когда пользователь ЯВНО хочет начать новый осмотр)
     fun clearAllData() {
+        inspectionScrollPositions.clear()
         _oru35Data.value = InspectionORU35Data()
         _oru220Data.value = InspectionORU220Data()
         _atgData.value = InspectionATGData()

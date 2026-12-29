@@ -94,6 +94,8 @@ class InspectionORU220 : Fragment() {
                 }
             }
         }
+
+        binding.inspectionScroll.bindRememberedScroll(sharedViewModel, "oru220")
     }
 
     private fun updatePhotoButtonsState() {

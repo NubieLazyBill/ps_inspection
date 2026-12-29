@@ -95,6 +95,8 @@ class InspectionORU500 : Fragment() {
         updatePhotoButtonsState()
         refreshAllStates()
         setupPreviousValueHints()
+
+        binding.inspectionScroll.bindRememberedScroll(sharedViewModel, "oru500")
     }
 
     // ==================== ВАЛИДАЦИЯ ====================

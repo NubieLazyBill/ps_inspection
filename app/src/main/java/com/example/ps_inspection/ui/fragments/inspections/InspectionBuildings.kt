@@ -71,6 +71,9 @@ class InspectionBuildings : Fragment() {
         updatePhotoButtonsState()
         refreshAllStates()
         setupPreviousValueHints()
+
+        view.findViewById<android.widget.ScrollView>(R.id.inspectionScroll)
+            .bindRememberedScroll(sharedViewModel, "buildings")
     }
 
     private fun setupMediaButtons() {

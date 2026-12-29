@@ -83,6 +83,8 @@ class InspectionATG : Fragment() {
         setupMediaButtons()
         updatePhotoButtonsState()
         setupPreviousValueHints()
+
+        binding.inspectionScroll.bindRememberedScroll(sharedViewModel, "atg")
     }
 
     private fun updatePhotoButtonsState() {

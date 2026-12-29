@@ -70,6 +70,8 @@ class InspectionPipelines : Fragment() {
         updatePhotoButtonsState()
         updateCommentButtonsState(sharedViewModel.buildingsComments.value)
         setupPreviousValueHints()
+
+        binding.inspectionScroll.bindRememberedScroll(sharedViewModel, "pipelines")
     }
 
     private fun updateUIFromData(data: InspectionBuildingsData) {
