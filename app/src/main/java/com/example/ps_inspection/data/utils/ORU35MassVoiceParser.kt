@@ -18,6 +18,9 @@ data class VoiceParsedResult(
  *
  * Поддерживаются:
  *  - «ТТ-35 2ТСН А 0.5 В 0.6 С 0.7» и «фаза А ноль пять»;
+ *  - «ТТ-35 3ТСН 05 08 04» и «ТТ-35 2ТСН 0304» — значения без фаз
+ *    по порядку А, В, С (в том числе склеенные распознавателем);
+ *  - латинская v вместо «в» и искажённые распознавателем «фзб»/«fc»;
  *  - несколько блоков в одной фразе в любом порядке;
  *  - «2 ТСН минус пятнадцать», «3 ТСН ноль целых пять десятых»;
  *  - обычные числа, запятая/точка, отрицательные значения, простые дроби.
@@ -49,11 +52,11 @@ object ORU35MassVoiceParser {
 
     private val phaseValueRegex = Regex(
         """(?<![\p{L}\p{N}])(?:фаза\s*)?(а|б|бэ|в|вэ|с|эс|ц|a|b|c)(?![\p{L}])"""
-            + """\s*(?:[-:=]|равно)?\s*(-?\d+(?:[.,]\d+)?|\d+\s*/\s*\d+)""",
+            + """\s*(?:[-:=]|равно|и)?\s*(-?\d+(?:[.,]\d+)?|\d+\s*/\s*\d+)""",
         RegexOption.IGNORE_CASE
     )
 
-    private val numberValueRegex = Regex("""-?\d+(?:[.,]\d+)?|\d+\s*/\s*\d+""")
+    private val numberValueRegex = Regex("""\d+\s*/\s*\d+|-?\d+(?:[.,]\d+)?""")
 
     private val unitWords = linkedMapOf(
         "ноль" to 0, "один" to 1, "одна" to 1,
@@ -130,15 +133,14 @@ object ORU35MassVoiceParser {
                     val explicitMatches = phaseValueRegex.findAll(segment).toList()
                     for (match in explicitMatches) {
                         val phase = normalizePhase(match.groupValues[1]) ?: continue
-                        val value = convertToNumber(match.groupValues[2]) ?: continue
+                        val value = convertPhaseValueNumber(match.groupValues[2]) ?: continue
                         results.add(VoiceParsedResult("$prefix$phase", value))
                     }
                     // «ТТ-35 2АТГ 0.6, 0.5, 0.5» — три значения без фаз идут
                     // по порядку фаз А, В, С. Если фазы названы явно — берём их.
                     if (explicitMatches.isEmpty()) {
-                        val bareValues = numberValueRegex.findAll(segment).take(3).toList()
-                        bareValues.forEachIndexed { index, match ->
-                            val value = convertToNumber(match.value) ?: return@forEachIndexed
+                        val bareValues = extractBarePhaseValues(segment).take(3)
+                        bareValues.forEachIndexed { index, value ->
                             val suffix = listOf("A", "B", "C")[index]
                             results.add(VoiceParsedResult("$prefix$suffix", value))
                         }
@@ -157,6 +159,10 @@ object ORU35MassVoiceParser {
             .replace('−', '-')
             .replace('–', '-')
             .replace('—', '-')
+        // Android SpeechRecognizer иногда возвращает латинскую v вместо
+        // русской «в» и TCH вместо «тсн»: «v35 3 TCH 07 07 08».
+        result = result.replace("tch", "тсн")
+        result = result.replace('v', 'в')
         result = result.replace(
             Regex("""(?<![\p{L}\p{N}])(?:т[эе]\s*[сц]\s*[эе]{1,2}\s*н)(?![\p{L}\p{N}])"""),
             "тсн"
@@ -190,6 +196,15 @@ object ORU35MassVoiceParser {
         result = result.replace(
             Regex("""(?<![\p{L}\p{N}])(?:уровень\s+)?масло(?![\p{L}\p{N}])"""),
             "тт"
+        )
+        // Распознаватель склеивает «фаза Б» в «фзб», а «фаза С» — в «фс»/«fc».
+        result = result.replace(
+            Regex("""(?<![\p{L}\p{N}])фз\s*([абвсabc])(?![\p{L}])"""),
+            "фаза $1"
+        )
+        result = result.replace(
+            Regex("""(?<![\p{L}\p{N}])[фf][сc](?=\s*\d)"""),
+            "фаза с "
         )
 
         // «4-й», «4й», «4ый» → 4.
@@ -293,6 +308,59 @@ object ORU35MassVoiceParser {
             "$sign$total"
         }
         return result
+    }
+
+    /**
+     * Значения без фаз: «05 08 04», «0304», «0.5 0.8 0.4».
+     *
+     * «05» здесь — это 0.5, а не 5. По две цифры в одном токене SpeechRecognizer
+     * часто склеивает: «0,3 0,4» приходит как «0304».
+     */
+    private fun extractBarePhaseValues(segment: String): List<String> {
+        val prepared = segment
+            .replace(Regex("""(?<=\d)[-–—](?=\d)"""), " ")
+            .replace(Regex("""(?<!\d)(\d{2})[.,](\d{2})(?!\d)"""), "$1 $2")
+        val result = mutableListOf<String>()
+        for (match in numberValueRegex.findAll(prepared)) {
+            for (value in expandBarePhaseToken(match.value)) {
+                result.add(value)
+                if (result.size == 3) return result
+            }
+        }
+        return result
+    }
+
+    private fun expandBarePhaseToken(raw: String): List<String> {
+        val token = raw.trim()
+        if (token.contains('/') || token.contains(',') || token.contains('.')) {
+            return listOfNotNull(convertPhaseValueNumber(token))
+        }
+        if (token.startsWith('-')) return listOfNotNull(convertPhaseValueNumber(token))
+        if (token.length >= 2 && token.length % 2 == 0 && token.all { it.isDigit() }) {
+            val chunks = token.chunked(2)
+            if (chunks.all { it == "10" || it[0] == '0' }) {
+                return chunks.mapNotNull { convertPhaseValueNumber(it) }
+            }
+        }
+        return listOfNotNull(convertPhaseValueNumber(token))
+    }
+
+    private fun convertPhaseValueNumber(raw: String): String? {
+        val lower = raw.trim().replace('−', '-')
+        if (lower.contains('/') || lower.contains('.') || lower.contains(',') ||
+            lower.startsWith('-')
+        ) {
+            return convertToNumber(lower)
+        }
+        if (lower.isEmpty() || !lower.all { it.isDigit() }) return null
+        return when {
+            lower == "0" -> "0.0"
+            lower == "1" -> "1.0"
+            lower.length == 1 -> "0.$lower"
+            lower.length == 2 && lower[0] == '0' -> "0.${lower[1]}"
+            lower == "10" -> "1.0"
+            else -> convertToNumber(lower)
+        }
     }
 
     private fun convertToNumber(raw: String): String? {
