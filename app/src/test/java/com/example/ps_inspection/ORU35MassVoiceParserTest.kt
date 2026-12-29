@@ -268,4 +268,30 @@ class ORU35MassVoiceParserTest {
             }
         }
     }
+
+    @Test
+    fun parsesTsnTranscriptsFromPhone() {
+        val cases = listOf(
+            "37 30" to ("tsn3" to "30.0"),
+            "400 TCH - 15" to ("tsn4" to "-15.0"),
+            "400 TCH минус 15" to ("tsn4" to "-15.0"),
+            "два TCH 35" to ("tsn2" to "35.0"),
+            "масло 3sen 28" to ("tsn3" to "28.0"),
+            "уровень масла 37 25" to ("tsn3" to "25.0"),
+            "четвёртый TCH 83" to ("tsn4" to "8.3")
+        )
+
+        for ((text, expected) in cases) {
+            val values = ORU35MassVoiceParser.parse(text)
+                .associate { it.fieldName to it.value }
+            assertEquals(text, expected.second, values[expected.first])
+        }
+
+        // Значения в этой попытке действительно не было — подставлять число нельзя.
+        assertTrue(
+            ORU35MassVoiceParser.parse(
+                "второй трансформатор собственных нужд"
+            ).isEmpty()
+        )
+    }
 }

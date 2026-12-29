@@ -130,8 +130,14 @@ object ORU35MassVoiceParser {
 
             when (anchor.kind) {
                 "TSN" -> {
-                    val rawValue = numberValueRegex.find(segment)?.value ?: return@forEachIndexed
-                    val value = convertToNumber(rawValue) ?: return@forEachIndexed
+                    // «4 ТСН - 15»: после сокращения ТСН дефис с пробелом — знак минус.
+                    val valueSegment = segment.replace(
+                        Regex("""^\s*[-–—]\s+(?=\d)"""),
+                        "-"
+                    )
+                    val rawValue = numberValueRegex.find(valueSegment)?.value
+                        ?: return@forEachIndexed
+                    val value = convertTsnNumber(rawValue) ?: return@forEachIndexed
                     results.add(VoiceParsedResult("tsn${anchor.number}", value))
                 }
                 else -> {
@@ -181,6 +187,11 @@ object ORU35MassVoiceParser {
             Regex("""(?<![\p{L}\p{N}])(?:т[эе]\s*[сц]\s*[эе]{1,2}\s*н)(?![\p{L}\p{N}])"""),
             "тсн"
         )
+        // «3сен», «3зен» и подобные сокращения «ТСН» после цифры.
+        result = result.replace(
+            Regex("""(?<![\p{L}])[сcs][эеe]\s*[нn](?![\p{L}\p{N}])"""),
+            "тсн"
+        )
 
         // Разговорные названия оборудования ОРУ-35.
         result = result.replace(
@@ -207,8 +218,25 @@ object ORU35MassVoiceParser {
             Regex("""(?<![\p{L}\p{N}])(?:вэ|продувка)(?![\p{L}\p{N}])"""),
             "в"
         )
+        // ТСН иногда «съедает» последние буквы: «3 ТСН 30» → «37 30»,
+        // «4 ТСН» → «400 ТСН», «уровень масла 3ТСН 25» → «…37 25».
         result = result.replace(
-            Regex("""(?<![\p{L}\p{N}])(?:уровень\s+)?масло(?![\p{L}\p{N}])"""),
+            Regex("""(?<![\p{L}\p{N}])(?:уровень\s+)?масл[оа]\s+(2|3|4)7\s+(?=\d)"""),
+            "$1 тсн "
+        )
+        result = result.replace(
+            Regex("""^\s*(2|3|4)7\s+(?=\d)"""),
+            "$1 тсн "
+        )
+        result = result.replace(
+            Regex("""(?<!\d)(2|3|4)00(?=\s*тсн)"""),
+            "$1"
+        )
+        result = result.replace(
+            Regex(
+                """(?<![\p{L}\p{N}])(?:уровень\s+)?масл[оа](?![\p{L}\p{N}])"""
+                    + """(?!\s+(?:2|3|4)\s*тсн)"""
+            ),
             "тт"
         )
         // Распознаватель склеивает «фаза Б» в «фзб», а «фаза С» — в «фс»/«fc».
@@ -454,6 +482,26 @@ object ORU35MassVoiceParser {
             lower == "10" -> "1.0"
             else -> convertToNumber(lower)
         }
+    }
+
+    private fun convertTsnNumber(raw: String): String? {
+        val normal = convertToNumber(raw) ?: return null
+        val value = normal.toDoubleOrNull() ?: return normal
+        if (value in InputValidator.ORU35.OIL_LEVEL_MIN..InputValidator.ORU35.OIL_LEVEL_MAX) {
+            return normal
+        }
+        // «83» вместо «8,3»: если целое не проходит по пределам ТСН,
+        // пробуем прочитать последнюю цифру как десятые.
+        val compact = raw.trim().replace(',', '.')
+        if (Regex("""-?\d{2}""").matches(compact)) {
+            val asTenths = (compact.dropLast(1) + "." + compact.last()).toDoubleOrNull()
+            if (asTenths != null &&
+                asTenths in InputValidator.ORU35.OIL_LEVEL_MIN..InputValidator.ORU35.OIL_LEVEL_MAX
+            ) {
+                return asTenths.toString()
+            }
+        }
+        return normal
     }
 
     private fun convertToNumber(raw: String): String? {
